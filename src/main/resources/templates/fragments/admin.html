@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Estado de una cuenta con icono y texto. -->
+<span th:fragment="cuenta(bloqueado)" class="estado" th:classappend="${bloqueado} ? 'estado--rechazada' : 'estado--aprobada'">
+    <span aria-hidden="true" th:text="${bloqueado} ? '⛔' : '●'">●</span>
+    <span th:text="${bloqueado} ? 'Bloqueada' : 'Activa'">Activa</span>
+</span>
+
+<!-- Resultado de un evento de bitácora con icono y texto (no solo color). -->
+<span th:fragment="resultado(valor)" class="estado"
+      th:classappend="${valor == 'EXITOSO'} ? 'estado--aprobada' : (${valor == 'FALLIDO'} ? 'estado--rechazada' : (${valor == 'DENEGADO'} ? 'estado--pendiente' : 'estado--inactivo'))">
+    <span aria-hidden="true" th:text="${valor == 'EXITOSO'} ? '✓' : (${valor == 'FALLIDO'} ? '⚠' : (${valor == 'DENEGADO'} ? '⛔' : '–'))">✓</span>
+    <span th:text="${valor == 'EXITOSO'} ? 'Exitoso' : (${valor == 'FALLIDO'} ? 'Fallido' : (${valor == 'DENEGADO'} ? 'Denegado' : 'No registrado'))">Exitoso</span>
+</span>
+
+<!-- Información de revisión de una solicitud ya decidida. -->
+<dl th:fragment="revision(c)" class="panel-datos mt-3" th:if="${c.revisadoPor != null}">
+    <div><dt>Revisada por</dt><dd th:text="${c.revisadoPor}">Administrador</dd></div>
+    <div><dt>Fecha de revisión</dt><dd th:text="${c.fechaRevision}">Fecha</dd></div>
+    <div th:if="${c.observacionRevision != null}"><dt>Observación (visible para el cliente)</dt><dd th:text="${c.observacionRevision}">Texto</dd></div>
+</dl>
+
+<!--
+  Formularios de decisión (aprobar / rechazar). Solo se muestran si la solicitud
+  está PENDIENTE. El navegador solo envía la observación: la decisión la fija la
+  ruta, y el administrador y la fecha los pone el servidor.
+-->
+<section th:fragment="decision(ruta, codigo, cliente)" class="panel-card panel-form-ancho" aria-labelledby="titulo-decision">
+    <h2 id="titulo-decision">Revisar solicitud</h2>
+    <p><strong>Código:</strong> <span th:text="${codigo}">GME</span> · <strong>Cliente:</strong> <span th:text="${cliente}">Cliente</span>
+        · <strong>Estado actual:</strong> PENDIENTE</p>
+    <p class="panel-alerta panel-alerta--error mb-3">La decisión es definitiva: no podrá revertirse desde la interfaz.</p>
+    <div class="panel-dos-columnas">
+        <form method="post" th:action="@{${ruta} + '/' + ${codigo} + '/aprobar'}" data-formulario
+              data-confirmar="¿Aprobar la solicitud? El nuevo estado será APROBADA.">
+            <label class="form-label" for="obsAprobar">Observación para el cliente (opcional)</label>
+            <textarea class="form-control" id="obsAprobar" name="observacion" rows="3" maxlength="500"></textarea>
+            <button class="btn btn-success mt-2" type="submit">Aprobar</button>
+        </form>
+        <form method="post" th:action="@{${ruta} + '/' + ${codigo} + '/rechazar'}" data-formulario
+              data-confirmar="¿Rechazar la solicitud? El nuevo estado será RECHAZADA y se liberará la disponibilidad.">
+            <label class="form-label" for="obsRechazar">Motivo del rechazo (obligatorio, lo verá el cliente)</label>
+            <textarea class="form-control" id="obsRechazar" name="observacion" rows="3" maxlength="500" required></textarea>
+            <button class="btn btn-outline-danger mt-2" type="submit">Rechazar</button>
+        </form>
+    </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,45 @@
+# Pruebas HTTP contra la app local (WAR en /gran-museo-egipcio, base Neon). 01/12/2026.
+# Script: cuentas de prueba del perfil dev leídas de .env (no se imprimen contraseñas ni cookies).
+== Páginas públicas y recursos (anónimo)
+/                                                       200
+/galeria                                                200
+/historia                                               200
+/tickets                                                200
+/reservas                                               200
+/login                                                  200
+/registro                                               200
+/css/styles.css                                         200
+/js/home.js                                             200
+/img/home/hero-museo.svg                                200
+/models/historia/barca-solar-keops.glb                  200
+/vendor/model-viewer/4.2.0/model-viewer.min.js          200
+/api/tickets/fechas                                     200
+/no-existe                                              302
+== Login por rol (destino)
+cliente  -> http://localhost:8080/gran-museo-egipcio/cliente
+empleado -> http://localhost:8080/gran-museo-egipcio/empleado
+admin    -> http://localhost:8080/gran-museo-egipcio/admin
+clave mala -> http://localhost:8080/gran-museo-egipcio/login?error
+correo inexistente -> http://localhost:8080/gran-museo-egipcio/login?error
+== Matriz de acceso (anónimo / cliente / empleado / admin)
+/cliente                         302 200 403 403
+/cliente/compras                 302 200 403 403
+/cliente/reservas                302 200 403 403
+/cliente/seguridad               302 200 403 403
+/empleado                        302 403 200 403
+/empleado/exposiciones           302 403 200 403
+/empleado/historial/compras      302 403 200 403
+/empleado/salas                  302 403 200 403
+/admin                           302 403 403 200
+/admin/usuarios                  302 403 403 200
+/admin/compras                   302 403 403 200
+/admin/reservas                  302 403 403 200
+/admin/bitacora                  302 403 403 200
+== POST sin CSRF (cliente, compra) -> esperado 403
+403
+== Cabeceras de seguridad en página privada
+X-Content-Type-Options: nosniff
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+X-Frame-Options: DENY
+== Cookie de sesión
+Set-Cookie: JSESSIONID=<oculto>; Path=/gran-museo-egipcio; HttpOnly; SameSite=Lax

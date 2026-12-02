@@ -1,0 +1,17 @@
+# Consultas de integridad en Neon (conexión y transacción SOLO LECTURA). 01/12/2026.
+# Resultado esperado: 0, salvo los contadores informativos (eventos sin rol, administradores, totales).
+Compras sin detalles                             0
+Totales de compra inconsistentes                 0
+Subtotales != cantidad x precio                  0
+Horarios con sobreventa                          0
+Reservas superpuestas activas                    0
+Compras revisadas sin responsable/fecha          0
+Reservas revisadas sin responsable/fecha         0
+Correos duplicados (sin mayúsculas)             0
+Códigos de compra duplicados                    0
+Códigos de reserva duplicados                   0
+Eventos de bitácora incompletos                 0
+Eventos sin rol (anteriores a la Fase 10)        84
+Hashes que no son BCrypt                         0
+Administradores habilitados                      1
+Total usuarios / compras / reservas / eventos    8 / 5 / 6 / 120

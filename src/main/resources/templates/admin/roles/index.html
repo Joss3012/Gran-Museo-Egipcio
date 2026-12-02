@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Roles y permisos', '/css/empleado.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Administración del sistema')}"></header>
+<div class="panel-layout">
+    <aside th:replace="~{fragments/admin-sidebar :: menu(${seccion})}"></aside>
+    <main id="contenido-principal" class="panel-main">
+        <h1>Roles y permisos</h1>
+        <p class="panel-lead">El sistema usa tres roles fijos (RBAC). Cada ruta privada exige su rol en Spring Security:
+            <code>/cliente/**</code> → CLIENTE, <code>/empleado/**</code> → EMPLEADO y <code>/admin/**</code> → ADMINISTRADOR.
+            Los roles no se crean ni se eliminan desde la aplicación; el rol de una persona se cambia al editarla.</p>
+        <section class="panel-stats" aria-label="Roles del sistema">
+            <article class="panel-card" th:each="r : ${roles}">
+                <h2 th:text="${r.nombre}">CLIENTE</h2>
+                <p class="panel-stat-num" th:text="${r.usuarios}">0</p>
+                <p>usuario(s) con este rol</p>
+                <p class="panel-hint" th:text="${r.descripcion}">Descripción</p>
+                <p><strong>Puede:</strong> <span th:text="${r.responsabilidades}">Permisos</span></p>
+            </article>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

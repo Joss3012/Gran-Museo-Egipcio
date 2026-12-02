@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Detalle de evento', '/css/empleado.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Administración del sistema')}"></header>
+<div class="panel-layout">
+    <aside th:replace="~{fragments/admin-sidebar :: menu(${seccion})}"></aside>
+    <main id="contenido-principal" class="panel-main" th:object="${evento}">
+        <nav aria-label="Ruta de navegación">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a th:href="@{/admin}">Administración</a></li>
+                <li class="breadcrumb-item"><a th:href="@{/admin/bitacora}">Bitácora</a></li>
+                <li class="breadcrumb-item active" aria-current="page" th:text="'Evento ' + *{id}">Evento 1</li>
+            </ol>
+        </nav>
+        <h1 th:text="'Evento ' + *{id}">Evento</h1>
+        <section class="panel-card panel-form-ancho">
+            <!-- El detalle puede contener textos escritos por usuarios: se muestra escapado (th:text). -->
+            <dl class="panel-datos">
+                <div><dt>Fecha y hora</dt><dd th:text="*{fecha} + ' (' + ${zona} + ')'">01/12/2026</dd></div>
+                <div><dt>Responsable</dt><dd>
+                    <span th:text="*{responsable}">Nombre</span>
+                    <span th:if="*{correo != ''}" th:text="'· ' + *{correo}">correo</span>
+                    <a th:if="*{usuarioId != null}" class="ms-2" th:href="@{/admin/usuarios/{id}(id=*{usuarioId})}">Ver usuario</a>
+                </dd></div>
+                <div><dt>Rol en el momento del evento</dt><dd th:text="*{rol}">CLIENTE</dd></div>
+                <div><dt>Módulo</dt><dd th:text="*{modulo}">Compras</dd></div>
+                <div><dt>Acción</dt><dd th:text="*{accion}">COMPRA_TICKET_REGISTRADA</dd></div>
+                <div><dt>Resultado</dt><dd><span th:replace="~{fragments/admin :: resultado(*{resultado})}"></span></dd></div>
+                <div><dt>Dirección IP</dt><dd th:text="*{ip}">127.0.0.1</dd></div>
+                <div><dt>Detalle (incluye el registro afectado)</dt><dd th:text="*{detalle} ?: 'No registrado'">Detalle</dd></div>
+            </dl>
+            <a class="btn btn-outline-navy mt-3" data-volver th:href="@{/admin/bitacora}">Volver al listado</a>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/bitacora.js}"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Revisar reserva', '/css/empleado.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Administración del sistema')}"></header>
+<div class="panel-layout">
+    <aside th:replace="~{fragments/admin-sidebar :: menu(${seccion})}"></aside>
+    <main id="contenido-principal" class="panel-main" th:object="${comprobante}">
+        <h1>Reserva <span th:text="*{codigo}">GME-RES</span></h1>
+        <div th:replace="~{fragments/empleado :: mensajes}"></div>
+        <section class="panel-card panel-form-ancho">
+            <p><span th:replace="~{fragments/panel :: estado(*{estado.name()})}"></span></p>
+            <!-- Los textos escritos por el cliente se muestran escapados (th:text). -->
+            <dl class="panel-datos">
+                <div><dt>Cliente</dt><dd th:text="*{nombreCliente}">Cliente</dd></div>
+                <div><dt>Sala (capacidad actual)</dt><dd th:text="*{sala} + ' (' + *{capacidadSala} + ' personas)'">Sala</dd></div>
+                <div><dt>Fecha de solicitud</dt><dd th:text="*{fechaSolicitud}">Fecha</dd></div>
+                <div><dt>Fecha del evento</dt><dd th:text="*{fechaEvento}">Fecha</dd></div>
+                <div><dt>Horario</dt><dd th:text="*{horaInicio} + ' - ' + *{horaFin} + ' (' + *{horas} + ' h)'">10:00 - 12:00</dd></div>
+                <div><dt>Asistentes</dt><dd th:text="*{numeroAsistentes}">20</dd></div>
+                <div><dt>Tipo de evento</dt><dd th:text="*{tipoEvento}">Conferencia</dd></div>
+                <div><dt>Motivo</dt><dd th:text="*{motivoEvento}">Motivo</dd></div>
+                <div th:if="*{observaciones != null}"><dt>Observaciones del cliente</dt><dd th:text="*{observaciones}">Obs</dd></div>
+                <div><dt>Precio por hora histórico</dt><dd th:text="'USD ' + *{#numbers.formatDecimal(precioHora, 1, 2, 'POINT')}">USD 40.00</dd></div>
+                <div><dt>Total (simulado)</dt><dd th:text="'USD ' + *{#numbers.formatDecimal(total, 1, 2, 'POINT')}">USD 80.00</dd></div>
+            </dl>
+            <dl th:replace="~{fragments/admin :: revision(${comprobante})}"></dl>
+        </section>
+
+        <th:block th:if="*{estado.name() == 'PENDIENTE'}">
+            <section th:replace="~{fragments/admin :: decision('/admin/reservas', *{codigo}, *{nombreCliente})}"></section>
+        </th:block>
+        <p th:unless="*{estado.name() == 'PENDIENTE'}" class="panel-hint">Esta solicitud ya fue revisada: la decisión es definitiva (solo lectura).</p>
+        <a class="btn btn-outline-navy" th:href="@{/admin/reservas}">Volver a reservas pendientes</a>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/empleado.js}"></script>
+</body>
+</html>

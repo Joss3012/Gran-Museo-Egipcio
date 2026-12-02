@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Comprobante de reserva', '/css/reservas.css')}"></head>
+<body>
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/navbar :: navbar(${paginaActiva})}"></header>
+
+<main id="contenido-principal" class="tickets-body">
+    <div class="container">
+        <ol class="ticket-steps no-print" aria-label="Pasos de la reserva">
+            <li class="ticket-step is-completo"><span class="step-number" aria-hidden="true">✓</span> Sala y horario <span class="visually-hidden">(completado)</span></li>
+            <li class="ticket-step is-completo"><span class="step-number" aria-hidden="true">✓</span> Datos del evento <span class="visually-hidden">(completado)</span></li>
+            <li class="ticket-step is-completo"><span class="step-number" aria-hidden="true">✓</span> Confirmación <span class="visually-hidden">(completado)</span></li>
+            <li class="ticket-step is-actual" aria-current="step"><span class="step-number" aria-hidden="true">4</span> Comprobante <span class="visually-hidden">(paso actual)</span></li>
+        </ol>
+
+        <article class="comprobante" th:object="${comprobante}" aria-labelledby="titulo-comprobante">
+            <header class="comprobante-cabecera">
+                <p class="comprobante-marca">Gran Museo Egipcio</p>
+                <h1 id="titulo-comprobante">Comprobante de reserva</h1>
+                <p class="comprobante-sub">Proyecto académico</p>
+            </header>
+
+            <div class="comprobante-cuerpo">
+                <p class="comprobante-mensaje" th:if="*{estado.name() == 'PENDIENTE'}">Tu solicitud se encuentra pendiente de revisión</p>
+                <p class="comprobante-mensaje" th:if="*{estado.name() == 'APROBADA'}">Tu solicitud ha sido aprobada</p>
+                <p class="comprobante-mensaje" th:if="*{estado.name() == 'RECHAZADA'}">Tu solicitud no ha sido aprobada</p>
+                <p th:if="*{observacionRevision != null}"><strong>Observación:</strong> <span th:text="*{observacionRevision}">Texto</span></p>
+                <p class="estado-compra" th:classappend="'estado-compra--' + *{estado.name().toLowerCase()}">
+                    Estado: <strong th:text="*{estado.name()}">PENDIENTE</strong>
+                    <span th:text="'· ' + *{estado.etiqueta}">· Pendiente de aprobación</span>
+                </p>
+
+                <p class="comprobante-codigo-label">Código de solicitud</p>
+                <p class="comprobante-codigo" th:text="*{codigo}">GME-RES-XXXXXXXX</p>
+
+                <dl class="comprobante-datos">
+                    <div><dt>Cliente</dt><dd th:text="*{nombreCliente}">Cliente</dd></div>
+                    <div><dt>Espacio reservado</dt><dd th:text="*{sala}">Sala</dd></div>
+                    <div><dt>Fecha del evento</dt><dd th:text="*{fechaEvento}">Fecha</dd></div>
+                    <div><dt>Horario</dt><dd th:text="*{horaInicio} + ' – ' + *{horaFin}">09:00 – 11:00</dd></div>
+                    <div><dt>Duración</dt><dd th:text="*{horas} + (*{horas} == 1 ? ' hora' : ' horas')">2 horas</dd></div>
+                    <div><dt>Asistentes</dt><dd th:text="*{numeroAsistentes} + ' personas'">20 personas</dd></div>
+                    <div><dt>Tipo de evento</dt><dd th:text="*{tipoEvento}">Conferencia</dd></div>
+                    <div><dt>Precio por hora</dt><dd th:text="'USD ' + *{#numbers.formatDecimal(precioHora, 1, 2, 'POINT')}">USD 40.00</dd></div>
+                    <div><dt>Fecha de solicitud (hora del museo)</dt><dd th:text="*{fechaSolicitud}">Fecha</dd></div>
+                </dl>
+
+                <div class="comprobante-motivo">
+                    <h2>Motivo del evento</h2>
+                    <!-- th:text escapa el texto escrito por el cliente. -->
+                    <p th:text="*{motivoEvento}">Motivo</p>
+                    <p th:if="*{observaciones != null}"><strong>Observaciones:</strong> <span th:text="*{observaciones}">Obs.</span></p>
+                </div>
+
+                <p class="comprobante-total-bloque">Total de la reserva:
+                    <strong class="comprobante-total" th:text="'USD ' + *{#numbers.formatDecimal(total, 1, 2, 'POINT')}">USD 80.00</strong>
+                </p>
+
+                <div class="ticket-alert ticket-alert--info">
+                    <p class="mb-1" th:if="*{estado.name() == 'PENDIENTE'}"><strong>Tu solicitud ha sido registrada correctamente y está pendiente de revisión por parte del administrador.</strong></p>
+                    <p class="mb-0">Reserva simulada con fines académicos: no se realizará ningún cargo monetario real.</p>
+                </div>
+
+                <div class="comprobante-acciones no-print">
+                    <button class="btn btn-gold" type="button" data-imprimir>Imprimir comprobante</button>
+                    <a class="btn btn-outline-navy" th:href="@{/reservas}">Realizar otra reserva</a>
+                    <a class="btn btn-outline-navy" th:href="@{/cliente/reservas}">Volver a Mis reservas</a>
+                    <a class="btn btn-link" th:href="@{/}">Regresar al inicio</a>
+                </div>
+            </div>
+        </article>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<script th:src="@{/js/reservas.js}"></script>
+</body>
+</html>

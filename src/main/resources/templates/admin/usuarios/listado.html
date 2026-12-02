@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Usuarios', '/css/empleado.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Administración del sistema')}"></header>
+<div class="panel-layout">
+    <aside th:replace="~{fragments/admin-sidebar :: menu(${seccion})}"></aside>
+    <main id="contenido-principal" class="panel-main">
+        <div class="panel-titulo">
+            <div>
+                <h1>Usuarios</h1>
+                <p class="panel-lead">Las cuentas no se eliminan: bloquear una cuenta es la eliminación lógica del sistema y conserva sus compras, reservas y bitácora.</p>
+            </div>
+            <a class="btn btn-gold" th:href="@{/admin/usuarios/nuevo}">+ Nuevo usuario</a>
+        </div>
+        <div th:replace="~{fragments/empleado :: mensajes}"></div>
+
+        <section class="panel-card">
+            <h2 class="visually-hidden">Filtros</h2>
+            <form class="panel-filtros panel-filtros--seis" method="get" th:action="@{/admin/usuarios}" th:object="${filtro}">
+                <div><label class="form-label" for="texto">Nombre o correo</label>
+                    <input class="form-control" id="texto" name="texto" maxlength="100" th:value="*{texto}"></div>
+                <div><label class="form-label" for="rol">Rol</label>
+                    <select class="form-select" id="rol" name="rol">
+                        <option value="">Todos</option>
+                        <option th:each="r : ${ {'CLIENTE','EMPLEADO','ADMINISTRADOR'} }" th:value="${r}" th:text="${r}" th:selected="*{rol == '__${r}__'}">CLIENTE</option>
+                    </select></div>
+                <div><label class="form-label" for="estado">Estado</label>
+                    <select class="form-select" id="estado" name="estado">
+                        <option value="">Todos</option>
+                        <option value="activos" th:selected="*{estado == 'activos'}">Activos</option>
+                        <option value="bloqueados" th:selected="*{estado == 'bloqueados'}">Bloqueados</option>
+                    </select></div>
+                <div><label class="form-label" for="desde">Registro desde</label>
+                    <input class="form-control" type="date" id="desde" name="desde" th:value="*{desde}"></div>
+                <div><label class="form-label" for="hasta">Registro hasta</label>
+                    <input class="form-control" type="date" id="hasta" name="hasta" th:value="*{hasta}"></div>
+                <div class="panel-filtros-botones">
+                    <button class="btn btn-gold" type="submit">Buscar</button>
+                    <a class="btn btn-outline-navy" th:href="@{/admin/usuarios}">Limpiar filtros</a>
+                </div>
+            </form>
+            <p class="panel-error mt-3" role="alert" th:if="${errorFiltro}" th:text="${errorFiltro}">Error</p>
+        </section>
+
+        <section class="panel-card" th:if="${pagina != null}">
+            <div class="table-responsive" th:unless="${pagina.isEmpty()}">
+                <table class="table panel-tabla">
+                    <caption th:text="${pagina.totalElements} + ' usuario(s), los más recientes primero'">0</caption>
+                    <thead>
+                        <tr><th scope="col">ID</th><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Rol</th>
+                            <th scope="col">Registro</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="u : ${pagina.content}">
+                            <td th:text="${u.id}">1</td>
+                            <td th:text="${u.nombreCompleto()}">Nombre</td>
+                            <td th:text="${u.correo}">correo</td>
+                            <td th:text="${u.rol}">CLIENTE</td>
+                            <td th:text="${u.fechaRegistro}">01/12/2026</td>
+                            <td><span th:replace="~{fragments/admin :: cuenta(${u.bloqueado})}"></span></td>
+                            <td class="panel-acciones">
+                                <a class="btn btn-outline-navy btn-sm" th:href="@{/admin/usuarios/{id}(id=${u.id})}">Ver<span class="visually-hidden" th:text="' ' + ${u.correo}"></span></a>
+                                <a class="btn btn-outline-navy btn-sm" th:href="@{/admin/usuarios/{id}/editar(id=${u.id})}">Editar<span class="visually-hidden" th:text="' ' + ${u.correo}"></span></a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav class="panel-paginacion" aria-label="Paginación" th:if="${pagina.totalPages > 1}">
+                <a class="btn btn-outline-navy btn-sm" th:if="${pagina.hasPrevious()}"
+                   th:href="@{/admin/usuarios(texto=${filtro.texto},rol=${filtro.rol},estado=${filtro.estado},desde=${filtro.desde},hasta=${filtro.hasta},pagina=${pagina.number - 1})}">‹ Anterior</a>
+                <span th:text="'Página ' + ${pagina.number + 1} + ' de ' + ${pagina.totalPages}">Página 1</span>
+                <a class="btn btn-outline-navy btn-sm" th:if="${pagina.hasNext()}"
+                   th:href="@{/admin/usuarios(texto=${filtro.texto},rol=${filtro.rol},estado=${filtro.estado},desde=${filtro.desde},hasta=${filtro.hasta},pagina=${pagina.number + 1})}">Siguiente ›</a>
+            </nav>
+            <p class="panel-vacio" th:if="${pagina.isEmpty()}">No hay usuarios con los filtros seleccionados.</p>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/empleado.js}"></script>
+</body>
+</html>

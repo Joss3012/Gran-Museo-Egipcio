@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Reservas', '/css/empleado.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Administración del sistema')}"></header>
+<div class="panel-layout">
+    <aside th:replace="~{fragments/admin-sidebar :: menu(${seccion})}"></aside>
+    <main id="contenido-principal" class="panel-main">
+        <h1 th:text="${filtro.estado == 'PENDIENTE'} ? 'Reservas pendientes' : 'Reservas'">Reservas</h1>
+        <p class="panel-lead">Solicitudes de todos los clientes. Las fechas del filtro corresponden a la <strong>fecha de solicitud</strong>, no a la del evento.</p>
+
+        <section class="panel-card">
+            <h2 class="visually-hidden">Filtros</h2>
+            <form class="panel-filtros panel-filtros--seis" method="get" th:action="@{/admin/reservas}" th:object="${filtro}">
+                <div><label class="form-label" for="desde">Solicitud desde</label>
+                    <input class="form-control" type="date" id="desde" name="desde" th:value="*{desde}"></div>
+                <div><label class="form-label" for="hasta">Solicitud hasta</label>
+                    <input class="form-control" type="date" id="hasta" name="hasta" th:value="*{hasta}"></div>
+                <div><label class="form-label" for="estado">Estado</label>
+                    <select class="form-select" id="estado" name="estado">
+                        <option value="">Todos</option>
+                        <option value="PENDIENTE" th:selected="*{estado == 'PENDIENTE'}">Pendiente</option>
+                        <option value="APROBADA" th:selected="*{estado == 'APROBADA'}">Aprobada</option>
+                        <option value="RECHAZADA" th:selected="*{estado == 'RECHAZADA'}">Rechazada</option>
+                    </select></div>
+                <div><label class="form-label" for="sala">Sala</label>
+                    <select class="form-select" id="sala" name="sala">
+                        <option value="">Todas</option>
+                        <option th:each="s : ${salas}" th:value="${s.id}" th:text="${s.nombre}" th:selected="*{sala == __${s.id}__}">Sala</option>
+                    </select></div>
+                <div><label class="form-label" for="texto">Cliente o código</label>
+                    <input class="form-control" id="texto" name="texto" maxlength="100" th:value="*{texto}"></div>
+                <div class="panel-filtros-botones">
+                    <button class="btn btn-gold" type="submit">Buscar</button>
+                    <a class="btn btn-outline-navy" th:href="@{/admin/reservas(estado='')}">Ver todas</a>
+                </div>
+            </form>
+            <p class="panel-error mt-3" role="alert" th:if="${errorFiltro}" th:text="${errorFiltro}">Error</p>
+        </section>
+
+        <section class="panel-card" th:if="${pagina != null}">
+            <div class="table-responsive" th:unless="${pagina.isEmpty()}">
+                <table class="table panel-tabla">
+                    <caption th:text="${pagina.totalElements} + ' solicitud(es)'">0</caption>
+                    <thead>
+                        <tr><th scope="col">Código</th><th scope="col">Cliente</th><th scope="col">Sala</th><th scope="col">Solicitud</th>
+                            <th scope="col">Evento</th><th scope="col">Asistentes</th><th scope="col">Total</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r : ${pagina.content}">
+                            <td th:text="${r.codigo}">GME-RES</td>
+                            <td><span th:text="${r.cliente}">Cliente</span><small class="d-block" th:text="${r.correo}">correo</small></td>
+                            <td th:text="${r.sala}">Sala</td>
+                            <td th:text="${r.fechaSolicitud}">01/12/2026</td>
+                            <td th:text="${r.fechaEvento} + ' ' + ${r.horaInicio} + '-' + ${r.horaFin}">02/12/2026 10:00-12:00</td>
+                            <td th:text="${r.asistentes}">20</td>
+                            <td th:text="'USD ' + ${#numbers.formatDecimal(r.total, 1, 2, 'POINT')}">USD 0.00</td>
+                            <td><span th:replace="~{fragments/panel :: estado(${r.estado})}"></span></td>
+                            <td><a class="btn btn-outline-navy btn-sm" th:href="@{/admin/reservas/{c}(c=${r.codigo})}">Ver solicitud<span class="visually-hidden" th:text="' ' + ${r.codigo}"></span></a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav class="panel-paginacion" aria-label="Paginación" th:if="${pagina.totalPages > 1}">
+                <a class="btn btn-outline-navy btn-sm" th:if="${pagina.hasPrevious()}"
+                   th:href="@{/admin/reservas(desde=${filtro.desde},hasta=${filtro.hasta},estado=${filtro.estado} ?: '',sala=${filtro.sala},texto=${filtro.texto},pagina=${pagina.number - 1})}">‹ Anterior</a>
+                <span th:text="'Página ' + ${pagina.number + 1} + ' de ' + ${pagina.totalPages}">Página 1</span>
+                <a class="btn btn-outline-navy btn-sm" th:if="${pagina.hasNext()}"
+                   th:href="@{/admin/reservas(desde=${filtro.desde},hasta=${filtro.hasta},estado=${filtro.estado} ?: '',sala=${filtro.sala},texto=${filtro.texto},pagina=${pagina.number + 1})}">Siguiente ›</a>
+            </nav>
+            <p class="panel-vacio" th:if="${pagina.isEmpty()}">No hay reservas con los filtros seleccionados.</p>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

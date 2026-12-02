@@ -1,0 +1,65 @@
+-- Migración 006: imágenes reales de la web (Wikimedia Commons).
+-- Fotografías reales de Wikimedia Commons (licencias libres) en lugar de las
+-- ilustraciones SVG. Créditos completos: docs/creditos-imagenes.md y página /creditos.
+-- Idempotente: solo actualiza datos (rutas, textos alternativos y créditos).
+UPDATE exposiciones SET ruta_imagen = '/img/exposiciones/faraones.jpg', texto_alternativo = 'Estatuas colosales de Ramsés II en la fachada del templo de Abu Simbel', descripcion = 'Un recorrido por los símbolos de poder, las ceremonias y el gobierno del antiguo Egipto.' WHERE clave = 'faraones';
+UPDATE exposiciones SET ruta_imagen = '/img/exposiciones/arte-funerario.jpg', texto_alternativo = 'Sarcófago pintado de Tetet, de las dinastías XXII a XXIV' WHERE clave = 'arte-funerario';
+UPDATE exposiciones SET ruta_imagen = '/img/exposiciones/jeroglificos.jpg', texto_alternativo = 'Muro del templo de Karnak cubierto de jeroglíficos tallados' WHERE clave = 'jeroglificos';
+UPDATE exposiciones SET ruta_imagen = '/img/exposiciones/tutankamon.jpg', texto_alternativo = 'Trono dorado de Tutankamón con incrustaciones de colores' WHERE clave = 'tutankamon';
+UPDATE exposiciones SET ruta_imagen = '/img/exposiciones/ramses-ii.jpg', texto_alternativo = 'Estatua colosal de Ramsés II en el atrio del Gran Museo Egipcio' WHERE clave = 'ramses-ii';
+UPDATE exposiciones SET ruta_imagen = '/img/exposiciones/barca-solar.jpg', texto_alternativo = 'Barca solar de Keops exhibida en el Gran Museo Egipcio' WHERE clave = 'barca-solar';
+UPDATE exposiciones SET ruta_imagen = '/img/exposiciones/colecciones.jpg', texto_alternativo = 'Sala del Museo Egipcio de El Cairo con vitrinas y piezas antiguas' WHERE clave = 'colecciones';
+UPDATE imagenes_galeria SET ruta_imagen = '/img/exposiciones/tutankamon.jpg', texto_alternativo = 'Trono dorado de Tutankamón con incrustaciones de colores', autor = 'Yveke', fuente = 'https://commons.wikimedia.org/wiki/File:Tutankhamun_throne.jpg', licencia = 'CC BY-SA 2.0', descripcion = 'Trono dorado hallado en la tumba del joven faraón, parte de su ajuar funerario.' WHERE clave = 'tesoros-tutankamon';
+UPDATE imagenes_galeria SET ruta_imagen = '/img/exposiciones/colecciones.jpg', texto_alternativo = 'Sala del Museo Egipcio de El Cairo con vitrinas y piezas antiguas', autor = 'Шухрат Саъдиев', fuente = 'https://commons.wikimedia.org/wiki/File:Egyptian_Museum_Halls_(Cairo)_02.jpg', licencia = 'CC BY-SA 4.0' WHERE clave = 'colecciones-antiguo-egipto';
+UPDATE imagenes_galeria SET ruta_imagen = '/img/exposiciones/arte-funerario.jpg', texto_alternativo = 'Sarcófago pintado de Tetet, de las dinastías XXII a XXIV', autor = 'sailko', fuente = 'https://commons.wikimedia.org/wiki/File:Xxii-xxiv_dinastia,_sarcofago_di_tetet,_01.JPG', licencia = 'CC BY-SA 3.0' WHERE clave = 'arte-funerario';
+UPDATE imagenes_galeria SET ruta_imagen = '/img/exposiciones/ramses-ii.jpg', texto_alternativo = 'Estatua colosal de Ramsés II en el atrio del Gran Museo Egipcio', autor = 'Slyronit', fuente = 'https://commons.wikimedia.org/wiki/File:Statue_of_Ramesses_II_at_the_Grand_Egyptian_Museum.jpg', licencia = 'CC BY-SA 4.0', descripcion = 'Estatua colosal de granito de Ramsés II, ubicada en el atrio del Gran Museo Egipcio.' WHERE clave = 'ramses-ii';
+UPDATE imagenes_galeria SET ruta_imagen = '/img/exposiciones/faraones.jpg', texto_alternativo = 'Estatuas colosales de Ramsés II en la fachada del templo de Abu Simbel', autor = 'Diego Delso', fuente = 'https://commons.wikimedia.org/wiki/File:Templo_de_Rams%C3%A9s_II,_Abu_Simbel,_Egipto,_2022-04-02,_DD_03.jpg', licencia = 'CC BY-SA 4.0', descripcion = 'Colosos de Ramsés II tallados en la roca del templo de Abu Simbel.' WHERE clave = 'esculturas-faraones';
+UPDATE imagenes_galeria SET ruta_imagen = '/img/galeria/divinidades.jpg', texto_alternativo = 'Estatua de piedra de la diosa Sekhmet con cabeza de leona', autor = 'Gary Todd', fuente = 'https://commons.wikimedia.org/wiki/File:Ancient_Egypt_Stone_Statue_of_Sekhmet.jpg', licencia = 'CC0', descripcion = 'Estatua de Sekhmet, diosa con cabeza de leona asociada a la guerra y la curación.' WHERE clave = 'divinidades-egipcias';
+UPDATE imagenes_galeria SET ruta_imagen = '/img/galeria/fachada-museo.jpg', texto_alternativo = 'Entrada principal del Gran Museo Egipcio bajo un cielo despejado', autor = 'فاطمة ايمن', fuente = 'https://commons.wikimedia.org/wiki/File:Entrance_to_Tha_Grand_Egyptian_Museum.jpg', licencia = 'CC0', descripcion = 'Entrada del museo, con una fachada de triángulos que evoca las pirámides de Guiza.' WHERE clave = 'fachada-museo';
+UPDATE imagenes_galeria SET ruta_imagen = '/img/galeria/gran-escalinata.jpg', texto_alternativo = 'Gran escalinata del Gran Museo Egipcio con estatuas faraónicas a ambos lados', autor = 'Richard Mortel from Riyadh, Saudi Arabia', fuente = 'https://commons.wikimedia.org/wiki/File:Grand_Staircase_(GEM).jpg', licencia = 'CC BY 2.0' WHERE clave = 'gran-escalinata';
+UPDATE imagenes_galeria SET ruta_imagen = '/img/galeria/galerias-interiores.jpg', texto_alternativo = 'Capilla funeraria con paredes pintadas exhibida en el Gran Museo Egipcio', autor = 'Alena Belova for Exhibo', fuente = 'https://commons.wikimedia.org/wiki/File:Grand_Egyptian_Museum_-_Painted_tomb_chapel_interior.jpg', licencia = 'CC BY-SA 4.0', descripcion = 'Capilla funeraria pintada que se exhibe en las galerías interiores del museo.' WHERE clave = 'galerias-interiores';
+UPDATE imagenes_galeria SET ruta_imagen = '/img/galeria/mascara-tutankamon.jpg', texto_alternativo = 'Máscara funeraria de oro de Tutankamón', autor = 'Roland Unger', fuente = 'https://commons.wikimedia.org/wiki/File:CairoEgMuseumTaaMaskMostlyPhotographed.jpg', licencia = 'Public domain', descripcion = 'Máscara de oro que cubría el rostro de la momia de Tutankamón.' WHERE clave = 'mascara-funeraria';
+UPDATE imagenes_galeria SET ruta_imagen = '/img/exposiciones/barca-solar.jpg', texto_alternativo = 'Barca solar de Keops exhibida en el Gran Museo Egipcio', autor = 'Alena Belova for Exhibo', fuente = 'https://commons.wikimedia.org/wiki/File:Grand_Egyptian_Museum_-_Khufu_ship.jpg', licencia = 'CC BY-SA 4.0' WHERE clave = 'barca-solar-keops';
+UPDATE imagenes_galeria SET ruta_imagen = '/img/exposiciones/jeroglificos.jpg', texto_alternativo = 'Muro del templo de Karnak cubierto de jeroglíficos tallados', autor = 'Mmelouk', fuente = 'https://commons.wikimedia.org/wiki/File:Karnak_temple_wall_hieroglyphic_script.jpg', licencia = 'CC BY-SA 4.0' WHERE clave = 'papiros-jeroglificos';
+UPDATE salas SET ruta_imagen = '/img/galeria/galerias-interiores.jpg', texto_alternativo = 'Capilla funeraria con paredes pintadas exhibida en el Gran Museo Egipcio' WHERE ruta_imagen = '/img/galeria/galerias-interiores.svg';
+UPDATE salas SET ruta_imagen = '/img/exposiciones/colecciones.jpg', texto_alternativo = 'Sala del Museo Egipcio de El Cairo con vitrinas y piezas antiguas' WHERE ruta_imagen = '/img/exposiciones/colecciones.svg';
+UPDATE salas SET ruta_imagen = '/img/galeria/gran-escalinata.jpg', texto_alternativo = 'Gran escalinata del Gran Museo Egipcio con estatuas faraónicas a ambos lados' WHERE ruta_imagen = '/img/galeria/gran-escalinata.svg';
+UPDATE contenidos_historicos SET titulo = 'Fotografía de la barca solar', descripcion = 'Barca solar de Keops en el Gran Museo Egipcio. Foto: Alena Belova for Exhibo (CC BY-SA 4.0), Wikimedia Commons.', ruta_imagen = '/img/exposiciones/barca-solar.jpg', texto_alternativo = 'Barca solar de Keops exhibida en el Gran Museo Egipcio', fuente = 'https://commons.wikimedia.org/wiki/File:Grand_Egyptian_Museum_-_Khufu_ship.jpg' WHERE clave = 'imagen-barca';
+UPDATE modelos_tridimensionales SET ruta_imagen_previa = '/img/historia/barca-solar-previa.jpg' WHERE ruta_imagen_previa = '/img/historia/barca-solar-previa.webp';
+-- Registros creados por el empleado que apuntaban a una ilustración eliminada.
+UPDATE exposiciones SET ruta_imagen = '/img/galeria/fachada-museo.jpg' WHERE ruta_imagen = '/img/galeria/fachada-museo.svg';
+UPDATE imagenes_galeria SET ruta_imagen = '/img/galeria/fachada-museo.jpg' WHERE ruta_imagen = '/img/galeria/fachada-museo.svg';
+UPDATE contenidos_historicos SET ruta_imagen = '/img/galeria/fachada-museo.jpg' WHERE ruta_imagen = '/img/galeria/fachada-museo.svg';
+UPDATE exposiciones SET ruta_imagen = '/img/galeria/gran-escalinata.jpg' WHERE ruta_imagen = '/img/galeria/gran-escalinata.svg';
+UPDATE imagenes_galeria SET ruta_imagen = '/img/galeria/gran-escalinata.jpg' WHERE ruta_imagen = '/img/galeria/gran-escalinata.svg';
+UPDATE contenidos_historicos SET ruta_imagen = '/img/galeria/gran-escalinata.jpg' WHERE ruta_imagen = '/img/galeria/gran-escalinata.svg';
+UPDATE exposiciones SET ruta_imagen = '/img/galeria/galerias-interiores.jpg' WHERE ruta_imagen = '/img/galeria/galerias-interiores.svg';
+UPDATE imagenes_galeria SET ruta_imagen = '/img/galeria/galerias-interiores.jpg' WHERE ruta_imagen = '/img/galeria/galerias-interiores.svg';
+UPDATE contenidos_historicos SET ruta_imagen = '/img/galeria/galerias-interiores.jpg' WHERE ruta_imagen = '/img/galeria/galerias-interiores.svg';
+UPDATE exposiciones SET ruta_imagen = '/img/galeria/divinidades.jpg' WHERE ruta_imagen = '/img/galeria/divinidades.svg';
+UPDATE imagenes_galeria SET ruta_imagen = '/img/galeria/divinidades.jpg' WHERE ruta_imagen = '/img/galeria/divinidades.svg';
+UPDATE contenidos_historicos SET ruta_imagen = '/img/galeria/divinidades.jpg' WHERE ruta_imagen = '/img/galeria/divinidades.svg';
+UPDATE exposiciones SET ruta_imagen = '/img/galeria/mascara-tutankamon.jpg' WHERE ruta_imagen = '/img/galeria/mascara-tutankamon.svg';
+UPDATE imagenes_galeria SET ruta_imagen = '/img/galeria/mascara-tutankamon.jpg' WHERE ruta_imagen = '/img/galeria/mascara-tutankamon.svg';
+UPDATE contenidos_historicos SET ruta_imagen = '/img/galeria/mascara-tutankamon.jpg' WHERE ruta_imagen = '/img/galeria/mascara-tutankamon.svg';
+UPDATE exposiciones SET ruta_imagen = '/img/exposiciones/ramses-ii.jpg' WHERE ruta_imagen = '/img/exposiciones/ramses-ii.svg';
+UPDATE imagenes_galeria SET ruta_imagen = '/img/exposiciones/ramses-ii.jpg' WHERE ruta_imagen = '/img/exposiciones/ramses-ii.svg';
+UPDATE contenidos_historicos SET ruta_imagen = '/img/exposiciones/ramses-ii.jpg' WHERE ruta_imagen = '/img/exposiciones/ramses-ii.svg';
+UPDATE exposiciones SET ruta_imagen = '/img/exposiciones/barca-solar.jpg' WHERE ruta_imagen = '/img/exposiciones/barca-solar.svg';
+UPDATE imagenes_galeria SET ruta_imagen = '/img/exposiciones/barca-solar.jpg' WHERE ruta_imagen = '/img/exposiciones/barca-solar.svg';
+UPDATE contenidos_historicos SET ruta_imagen = '/img/exposiciones/barca-solar.jpg' WHERE ruta_imagen = '/img/exposiciones/barca-solar.svg';
+UPDATE exposiciones SET ruta_imagen = '/img/exposiciones/tutankamon.jpg' WHERE ruta_imagen = '/img/exposiciones/tutankamon.svg';
+UPDATE imagenes_galeria SET ruta_imagen = '/img/exposiciones/tutankamon.jpg' WHERE ruta_imagen = '/img/exposiciones/tutankamon.svg';
+UPDATE contenidos_historicos SET ruta_imagen = '/img/exposiciones/tutankamon.jpg' WHERE ruta_imagen = '/img/exposiciones/tutankamon.svg';
+UPDATE exposiciones SET ruta_imagen = '/img/exposiciones/arte-funerario.jpg' WHERE ruta_imagen = '/img/exposiciones/arte-funerario.svg';
+UPDATE imagenes_galeria SET ruta_imagen = '/img/exposiciones/arte-funerario.jpg' WHERE ruta_imagen = '/img/exposiciones/arte-funerario.svg';
+UPDATE contenidos_historicos SET ruta_imagen = '/img/exposiciones/arte-funerario.jpg' WHERE ruta_imagen = '/img/exposiciones/arte-funerario.svg';
+UPDATE exposiciones SET ruta_imagen = '/img/exposiciones/jeroglificos.jpg' WHERE ruta_imagen = '/img/exposiciones/jeroglificos.svg';
+UPDATE imagenes_galeria SET ruta_imagen = '/img/exposiciones/jeroglificos.jpg' WHERE ruta_imagen = '/img/exposiciones/jeroglificos.svg';
+UPDATE contenidos_historicos SET ruta_imagen = '/img/exposiciones/jeroglificos.jpg' WHERE ruta_imagen = '/img/exposiciones/jeroglificos.svg';
+UPDATE exposiciones SET ruta_imagen = '/img/exposiciones/colecciones.jpg' WHERE ruta_imagen = '/img/exposiciones/colecciones.svg';
+UPDATE imagenes_galeria SET ruta_imagen = '/img/exposiciones/colecciones.jpg' WHERE ruta_imagen = '/img/exposiciones/colecciones.svg';
+UPDATE contenidos_historicos SET ruta_imagen = '/img/exposiciones/colecciones.jpg' WHERE ruta_imagen = '/img/exposiciones/colecciones.svg';
+UPDATE exposiciones SET ruta_imagen = '/img/exposiciones/faraones.jpg' WHERE ruta_imagen = '/img/exposiciones/faraones.svg';
+UPDATE imagenes_galeria SET ruta_imagen = '/img/exposiciones/faraones.jpg' WHERE ruta_imagen = '/img/exposiciones/faraones.svg';
+UPDATE contenidos_historicos SET ruta_imagen = '/img/exposiciones/faraones.jpg' WHERE ruta_imagen = '/img/exposiciones/faraones.svg';

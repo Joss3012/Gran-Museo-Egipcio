@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Historia', '/css/historia.css')}"></head>
+<body>
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/navbar :: navbar(${paginaActiva})}"></header>
+
+<main id="contenido-principal">
+    <section class="history-hero" aria-labelledby="titulo-historia">
+        <div class="history-hero-pattern" aria-hidden="true"></div>
+        <div class="container position-relative">
+            <nav aria-label="Migas de pan">
+                <ol class="history-breadcrumb">
+                    <li><a th:href="@{/}">Inicio</a></li>
+                    <li aria-current="page">Historia</li>
+                </ol>
+            </nav>
+
+            <div class="row g-4 g-xl-5 align-items-start">
+                <!-- En móvil el texto aparece primero; en escritorio el visor queda a la izquierda. -->
+                <div class="col-12 col-lg-6 order-lg-2">
+                    <p class="eyebrow">Nuestra historia</p>
+                    <h1 id="titulo-historia">Un legado que trasciende el tiempo</h1>
+                    <p class="history-lead">El Gran Museo Egipcio custodia y comparte miles de años de historia, desde los primeros pobladores del Nilo hasta la Antigüedad tardía.</p>
+
+                    <div class="history-topics">
+                        <article class="history-topic" th:each="seccion : ${seccionesHistoricas}">
+                            <h2 th:text="${seccion.titulo}">Origen y propósito</h2>
+                            <p th:text="${seccion.descripcion}">Descripción histórica.</p>
+                        </article>
+                    </div>
+
+                    <ul class="history-stats" aria-label="Indicadores del museo">
+                        <li class="history-stat" th:each="indicador : ${indicadores}">
+                            <span class="history-stat-value" th:text="${indicador.titulo}">12</span>
+                            <span class="history-stat-label" th:text="${indicador.subtitulo}">Galerías principales</span>
+                            <span class="history-stat-detail" th:text="${indicador.descripcion}">Detalle</span>
+                        </li>
+                    </ul>
+                    <p class="history-source" th:text="'Fuente: ' + ${fuenteMuseo}">Fuente</p>
+                </div>
+
+                <div class="col-12 col-lg-6 order-lg-1">
+                    <figure class="viewer-card" th:if="${modelo != null}" aria-labelledby="nombreModelo">
+                        <div class="viewer-stage">
+                            <model-viewer id="visorModelo"
+                                          class="viewer-model"
+                                          th:attr="data-src=@{${modelo.rutaModelo}},alt=${modelo.textoAlternativo},aria-describedby='descripcionModelo'"
+                                          camera-controls
+                                          touch-action="pan-y"
+                                          loading="eager"
+                                          reveal="manual"
+                                          interaction-prompt="none"
+                                          camera-orbit="-35deg 72deg 105%"
+                                          min-camera-orbit="auto 20deg 45%"
+                                          max-camera-orbit="auto 100deg 180%"
+                                          disable-pan
+                                          environment-image="neutral"
+                                          shadow-intensity="0.7"
+                                          exposure="0.95">
+                                <div slot="poster" class="viewer-poster">
+                                    <img th:src="@{${modelo.rutaImagenPrevia}}" th:alt="${modelo.textoAlternativo}"
+                                         width="1200" height="900" fetchpriority="high">
+                                </div>
+                                <div slot="progress-bar" class="viewer-progress" hidden>
+                                    <div class="viewer-progress-bar" role="progressbar" aria-label="Progreso de carga del modelo"
+                                         aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+                                </div>
+                            </model-viewer>
+
+                            <div class="viewer-overlay" id="inicioVisor">
+                                <button class="btn btn-gold" type="button" id="botonExplorar">
+                                    <span aria-hidden="true">◈</span> Explorar modelo 3D
+                                </button>
+                            </div>
+
+                            <div class="viewer-fallback" id="errorVisor" hidden>
+                                <img th:src="@{${modelo.rutaImagenPrevia}}" alt="" width="1200" height="900">
+                                <div class="viewer-fallback-message">
+                                    <p><strong>El modelo 3D no está disponible en este momento.</strong></p>
+                                    <p id="detalleErrorVisor">Puedes seguir leyendo la historia o intentarlo de nuevo.</p>
+                                    <button class="btn btn-outline-ivory" type="button" id="botonReintentar">Reintentar</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="viewer-toolbar" role="group" aria-label="Controles del modelo 3D">
+                            <button class="viewer-control" type="button" id="botonAcercar" disabled>
+                                <span aria-hidden="true">+</span> Acercar
+                            </button>
+                            <button class="viewer-control" type="button" id="botonAlejar" disabled>
+                                <span aria-hidden="true">−</span> Alejar
+                            </button>
+                            <button class="viewer-control" type="button" id="botonRestablecer" disabled>
+                                <span aria-hidden="true">↺</span> Restablecer vista
+                            </button>
+                        </div>
+
+                        <p class="viewer-status" id="estadoVisor" role="status" aria-live="polite">
+                            Pulsa «Explorar modelo 3D» para cargar el visor interactivo.
+                        </p>
+
+                        <figcaption class="viewer-caption">
+                            <h2 id="nombreModelo" th:text="${modelo.nombre}">Modelo 3D</h2>
+                            <p id="descripcionModelo" th:text="${modelo.descripcion}">Descripción del modelo.</p>
+                            <ul class="viewer-help">
+                                <li>Arrastra con el ratón o con un dedo para girar el modelo.</li>
+                                <li>Usa la rueda del ratón, pellizca con dos dedos o los botones Acercar y Alejar para cambiar el zoom.</li>
+                                <li>Con el visor enfocado, las flechas del teclado también lo giran.</li>
+                            </ul>
+                            <p class="viewer-credits" th:if="${modelo.autor != null or modelo.licencia != null}">
+                                <span th:if="${modelo.autor != null}" th:text="'Autoría: ' + ${modelo.autor}">Autoría</span>
+                                <span th:if="${modelo.licencia != null}" th:text="'Licencia: ' + ${modelo.licencia}">Licencia</span>
+                            </p>
+                        </figcaption>
+                    </figure>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="khufu-section" aria-labelledby="titulo-barca">
+        <div class="container">
+            <h2 id="titulo-barca" class="khufu-title">El susurro de la barca de Keops</h2>
+            <div class="row g-4 g-lg-5 align-items-center">
+                <div class="col-12 col-lg-5">
+                    <figure class="khufu-figure" th:if="${imagenBarca != null}">
+                        <img th:src="@{${imagenBarca.rutaImagen}}" th:alt="${imagenBarca.textoAlternativo}"
+                             width="800" height="600" loading="lazy" decoding="async">
+                        <figcaption th:text="${imagenBarca.descripcion}">Ilustración académica provisional.</figcaption>
+                    </figure>
+                </div>
+                <div class="col-12 col-lg-7">
+                    <div class="khufu-content">
+                        <article class="khufu-item" th:each="contenido : ${contenidosBarca}">
+                            <h3 th:text="${contenido.titulo}">Un hallazgo documentado</h3>
+                            <p th:text="${contenido.descripcion}">Descripción.</p>
+                        </article>
+                    </div>
+                    <p class="khufu-source" th:text="'Fuente: ' + ${fuenteBarca}">Fuente</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="legacy-section" aria-labelledby="titulo-legado">
+        <div class="container">
+            <p class="eyebrow">Misión</p>
+            <h2 id="titulo-legado">El museo y su legado</h2>
+            <div class="row g-3 g-lg-4">
+                <div class="col-12 col-md-4" th:each="aspecto : ${legado}">
+                    <article class="legacy-card h-100">
+                        <span class="legacy-icon" th:classappend="${'legacy-icon--' + aspecto.icono}" aria-hidden="true"></span>
+                        <h3 th:text="${aspecto.titulo}">Aspecto</h3>
+                        <p th:text="${aspecto.descripcion}">Descripción.</p>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="history-cta" aria-labelledby="titulo-cta-historia">
+        <div class="container">
+            <div class="row align-items-center g-4">
+                <div class="col-12 col-lg-7">
+                    <h2 id="titulo-cta-historia">Descubre la historia en persona</h2>
+                    <p>Recorre las galerías y contempla de cerca las piezas que dieron forma a una de las civilizaciones más fascinantes.</p>
+                </div>
+                <div class="col-12 col-lg-5">
+                    <div class="d-flex flex-column flex-sm-row justify-content-lg-end gap-3">
+                        <a class="btn btn-gold btn-lg" th:href="@{/tickets}">Comprar tickets</a>
+                        <a class="btn btn-outline-ivory btn-lg" th:href="@{/reservas}">Reservar una sala</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<script type="module" th:src="@{/vendor/model-viewer/4.2.0/model-viewer.min.js}"></script>
+<script th:src="@{/js/historia.js}"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Servicios', '/css/empleado.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Gestión del museo')}"></header>
+<div class="panel-layout">
+    <aside th:replace="~{fragments/empleado-sidebar :: menu(${seccion})}"></aside>
+    <main id="contenido-principal" class="panel-main">
+        <div class="panel-titulo">
+            <div>
+                <h1>Servicios del museo</h1>
+                <p class="panel-lead">Servicios que aparecen en la sección «Servicios» del Home.</p>
+            </div>
+            <a class="btn btn-gold" th:href="@{/empleado/servicios/nuevo}">+ Nuevo servicio</a>
+        </div>
+        <div th:replace="~{fragments/empleado :: mensajes}"></div>
+        <section class="panel-card">
+            <div class="table-responsive">
+                <table class="table panel-tabla">
+                    <caption th:text="${servicios.size()} + ' servicio(s)'">0</caption>
+                    <thead>
+                        <tr><th scope="col">Nombre</th><th scope="col">Icono</th><th scope="col">Orden</th>
+                            <th scope="col">Estado</th><th scope="col">Acciones</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="s : ${servicios}">
+                            <td class="panel-celda-texto" th:text="${s.nombre}">Nombre</td>
+                            <td th:text="${s.icono}">compass</td>
+                            <td th:text="${s.ordenVisualizacion}">1</td>
+                            <td><span th:replace="~{fragments/empleado :: activo(${s.activo})}"></span></td>
+                            <td class="panel-acciones">
+                                <a class="btn btn-outline-navy btn-sm" th:href="@{/empleado/servicios/{id}/editar(id=${s.id})}">Editar<span class="visually-hidden" th:text="' ' + ${s.nombre}"></span></a>
+                                <form th:replace="~{fragments/empleado :: botonEstado('/empleado/servicios', ${s.id}, ${s.activo}, ${s.nombre})}"></form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/empleado.js}"></script>
+</body>
+</html>

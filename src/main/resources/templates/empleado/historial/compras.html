@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Histórico de compras', '/css/empleado.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Gestión del museo')}"></header>
+<div class="panel-layout">
+    <aside th:replace="~{fragments/empleado-sidebar :: menu(${seccion})}"></aside>
+    <main id="contenido-principal" class="panel-main">
+        <h1>Histórico de compras</h1>
+        <p class="panel-lead">Compras de <strong>todos los clientes</strong>, solo lectura. Las fechas del filtro corresponden a la <strong>fecha de compra</strong>.</p>
+
+        <section class="panel-card">
+            <h2 class="visually-hidden">Filtros</h2>
+            <form class="panel-filtros panel-filtros--cinco" method="get" th:action="@{/empleado/historial/compras}" th:object="${filtro}">
+                <div><label class="form-label" for="desde">Fecha de compra desde</label>
+                    <input class="form-control" type="date" id="desde" name="desde" th:value="*{desde}"></div>
+                <div><label class="form-label" for="hasta">Fecha de compra hasta</label>
+                    <input class="form-control" type="date" id="hasta" name="hasta" th:value="*{hasta}"></div>
+                <div><label class="form-label" for="estado">Estado</label>
+                    <select class="form-select" id="estado" name="estado">
+                        <option value="">Todos</option>
+                        <option value="PENDIENTE" th:selected="*{estado == 'PENDIENTE'}">Pendiente</option>
+                        <option value="APROBADA" th:selected="*{estado == 'APROBADA'}">Aprobada</option>
+                        <option value="RECHAZADA" th:selected="*{estado == 'RECHAZADA'}">Rechazada</option>
+                    </select></div>
+                <div><label class="form-label" for="texto">Cliente o código</label>
+                    <input class="form-control" id="texto" name="texto" maxlength="100" th:value="*{texto}" placeholder="Nombre, correo o GME-…"></div>
+                <div class="panel-filtros-botones">
+                    <button class="btn btn-gold" type="submit">Buscar</button>
+                    <a class="btn btn-outline-navy" th:href="@{/empleado/historial/compras}">Limpiar filtros</a>
+                </div>
+            </form>
+            <p class="panel-error mt-3" role="alert" th:if="${errorFiltro}" th:text="${errorFiltro}">Error</p>
+        </section>
+
+        <!-- Indicadores calculados con consultas agregadas sobre TODO el filtro, no solo esta página. -->
+        <section class="panel-stats" aria-label="Indicadores del filtro" th:if="${indicadores != null}" th:object="${indicadores}">
+            <div class="panel-stat"><p class="panel-stat-num" th:text="*{compras}">0</p><p>Compras encontradas</p></div>
+            <div class="panel-stat"><p class="panel-stat-num" th:text="*{entradas}">0</p><p>Entradas en total</p></div>
+            <div class="panel-stat"><p class="panel-stat-num" th:text="*{pendientes}">0</p><p>Pendientes</p></div>
+            <div class="panel-stat"><p class="panel-stat-num" th:text="*{aprobadas}">0</p><p>Aprobadas</p></div>
+            <div class="panel-stat"><p class="panel-stat-num" th:text="*{rechazadas}">0</p><p>Rechazadas</p></div>
+            <div class="panel-stat"><p class="panel-stat-num" th:text="'USD ' + *{#numbers.formatDecimal(importeAprobado, 1, 2, 'POINT')}">USD 0.00</p>
+                <p>Importe aprobado <small>(transacciones simuladas; no son ingresos reales)</small></p></div>
+        </section>
+
+        <section class="panel-card" th:if="${pagina != null}">
+            <div class="table-responsive" th:unless="${pagina.isEmpty()}">
+                <table class="table panel-tabla">
+                    <caption th:text="'Página ' + ${pagina.number + 1} + ' de ' + ${pagina.totalPages} + ' (' + ${pagina.totalElements} + ' compras)'">Compras</caption>
+                    <thead>
+                        <tr><th scope="col">Código</th><th scope="col">Cliente</th><th scope="col">Correo</th><th scope="col">Fecha de compra</th>
+                            <th scope="col">Visita</th><th scope="col">Total</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c : ${pagina.content}">
+                            <td th:text="${c.codigo}">GME</td>
+                            <td th:text="${c.cliente}">Cliente</td>
+                            <td th:text="${c.correo}">correo</td>
+                            <td th:text="${c.fechaCompra}">01/12/2026</td>
+                            <td th:text="${c.fechaVisita} + ' ' + ${c.hora}">02/12/2026 10:00</td>
+                            <td th:text="'USD ' + ${#numbers.formatDecimal(c.total, 1, 2, 'POINT')}">USD 0.00</td>
+                            <td><span th:replace="~{fragments/panel :: estado(${c.estado})}"></span></td>
+                            <td><a class="btn btn-outline-navy btn-sm" th:href="@{/empleado/historial/compras/{c}(c=${c.codigo})}">Ver detalle<span class="visually-hidden" th:text="' ' + ${c.codigo}"></span></a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav class="panel-paginacion" aria-label="Paginación" th:if="${pagina.totalPages > 1}">
+                <a class="btn btn-outline-navy btn-sm" th:if="${pagina.hasPrevious()}"
+                   th:href="@{/empleado/historial/compras(desde=${filtro.desde},hasta=${filtro.hasta},estado=${filtro.estado},texto=${filtro.texto},pagina=${pagina.number - 1})}">‹ Anterior</a>
+                <span th:text="'Página ' + ${pagina.number + 1} + ' de ' + ${pagina.totalPages}">Página 1</span>
+                <a class="btn btn-outline-navy btn-sm" th:if="${pagina.hasNext()}"
+                   th:href="@{/empleado/historial/compras(desde=${filtro.desde},hasta=${filtro.hasta},estado=${filtro.estado},texto=${filtro.texto},pagina=${pagina.number + 1})}">Siguiente ›</a>
+            </nav>
+            <p class="panel-vacio" th:if="${pagina.isEmpty()}">No se encontraron compras con los filtros seleccionados.</p>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/empleado.js}"></script>
+</body>
+</html>

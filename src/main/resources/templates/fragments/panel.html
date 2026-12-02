@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Estado con icono y texto (no solo color). Recibe PENDIENTE, APROBADA o RECHAZADA. -->
+<span th:fragment="estado(valor)" class="estado" th:classappend="'estado--' + ${#strings.toLowerCase(valor)}">
+    <span aria-hidden="true" th:text="${valor == 'APROBADA'} ? '✓' : (${valor == 'RECHAZADA'} ? '✗' : '◷')">◷</span>
+    <span th:text="${valor == 'APROBADA'} ? 'Aprobada' : (${valor == 'RECHAZADA'} ? 'Rechazada' : 'Pendiente')">Pendiente</span>
+</span>
+
+<!-- Paginación que conserva los filtros. "ruta" es /cliente/compras o /cliente/reservas. -->
+<nav th:fragment="paginacion(pagina, ruta)" class="panel-paginacion" aria-label="Paginación"
+     th:if="${pagina.totalPages > 1}">
+    <a class="btn btn-outline-navy btn-sm" th:if="${pagina.hasPrevious()}"
+       th:href="@{${ruta}(desde=${filtro.desde},hasta=${filtro.hasta},estado=${filtro.estado},pagina=${pagina.number - 1})}">‹ Anterior</a>
+    <span th:text="'Página ' + ${pagina.number + 1} + ' de ' + ${pagina.totalPages}">Página 1 de 2</span>
+    <a class="btn btn-outline-navy btn-sm" th:if="${pagina.hasNext()}"
+       th:href="@{${ruta}(desde=${filtro.desde},hasta=${filtro.hasta},estado=${filtro.estado},pagina=${pagina.number + 1})}">Siguiente ›</a>
+</nav>
+
+<!-- Formulario de filtros (GET). Las fechas corresponden a la fecha de registro. -->
+<form th:fragment="filtros(ruta, etiquetaFecha)" class="panel-filtros" method="get" th:action="@{${ruta}}">
+    <div>
+        <label class="form-label" for="desde" th:text="${etiquetaFecha} + ' desde'">Fecha desde</label>
+        <input class="form-control" type="date" id="desde" name="desde" th:value="${filtro.desde}">
+    </div>
+    <div>
+        <label class="form-label" for="hasta" th:text="${etiquetaFecha} + ' hasta'">Fecha hasta</label>
+        <input class="form-control" type="date" id="hasta" name="hasta" th:value="${filtro.hasta}">
+    </div>
+    <div>
+        <label class="form-label" for="estado">Estado</label>
+        <select class="form-select" id="estado" name="estado">
+            <option value="">Todos</option>
+            <option value="PENDIENTE" th:selected="${filtro.estado == 'PENDIENTE'}">Pendiente</option>
+            <option value="APROBADA" th:selected="${filtro.estado == 'APROBADA'}">Aprobada</option>
+            <option value="RECHAZADA" th:selected="${filtro.estado == 'RECHAZADA'}">Rechazada</option>
+        </select>
+    </div>
+    <div class="panel-filtros-botones">
+        <button class="btn btn-gold" type="submit">Buscar</button>
+        <a class="btn btn-outline-navy" th:href="@{${ruta}}">Limpiar filtros</a>
+    </div>
+</form>
+
+</body>
+</html>

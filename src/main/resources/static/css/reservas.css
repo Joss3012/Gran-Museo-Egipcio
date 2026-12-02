@@ -1,0 +1,229 @@
+/* Reutiliza encabezado, pasos, paneles, calendario, resumen, comprobante e impresión de Tickets. */
+@import url("tickets.css");
+
+/* ---------- Catálogo de salas: 1 / 2 / 3 columnas ---------- */
+.salas {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sala {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--ivory);
+    border: 1px solid var(--line-light);
+    border-top: 3px solid var(--navy-800);
+}
+
+.sala.is-seleccionada {
+    border-color: var(--gold-700);
+    border-top-color: var(--gold-500);
+    box-shadow: inset 0 0 0 2px var(--gold-500);
+}
+
+.sala-imagen {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: var(--sand-100);
+}
+
+.sala-cuerpo {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1rem;
+}
+
+.sala-nombre {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.sala-descripcion,
+.sala-datos {
+    margin: 0;
+    color: var(--ink-700);
+    font-size: 0.88rem;
+}
+
+.sala-datos {
+    padding-left: 1rem;
+}
+
+.sala-boton {
+    margin-top: auto;
+    min-height: 44px;
+}
+
+.sala-boton[aria-pressed="true"] {
+    color: var(--navy-950);
+    background: var(--gold-500);
+    border-color: var(--gold-700);
+}
+
+.sala-boton[aria-pressed="true"]::before {
+    content: "✓ ";
+}
+
+/* ---------- Bloques horarios ---------- */
+.leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    margin: 0 0 0.6rem;
+    padding: 0;
+    font-size: 0.85rem;
+    list-style: none;
+}
+
+.leyenda li {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.muestra {
+    display: inline-grid;
+    width: 1.3rem;
+    height: 1.3rem;
+    place-items: center;
+    border: 1px solid var(--line-light);
+    font-size: 0.75rem;
+    font-weight: 800;
+}
+
+.muestra--libre,
+.bloque {
+    background: var(--ivory);
+}
+
+.muestra--ocupado,
+.bloque--ocupado {
+    color: #7c1d14;
+    background: #f6e3e1;
+}
+
+.muestra--seleccionado,
+.bloque[aria-pressed="true"] {
+    color: var(--navy-950);
+    background: var(--gold-500);
+}
+
+.muestra--pasado,
+.bloque--pasado {
+    color: var(--ink-500);
+    background: #f1efe8;
+}
+
+.bloques {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+    gap: 0.5rem;
+}
+
+.bloque {
+    display: grid;
+    gap: 0.1rem;
+    min-height: 56px;
+    padding: 0.45rem;
+    color: var(--navy-950);
+    border: 1px solid var(--line-light);
+    text-align: center;
+}
+
+.bloque-hora {
+    font-weight: 800;
+}
+
+.bloque-estado {
+    font-size: 0.78rem;
+}
+
+.bloque[aria-pressed="true"] {
+    border-color: var(--gold-700);
+    box-shadow: inset 0 0 0 2px var(--navy-950);
+}
+
+.bloque:disabled {
+    cursor: not-allowed;
+}
+
+/* ---------- Formulario ---------- */
+.campo {
+    margin-bottom: 1rem;
+}
+
+.campo label {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: var(--navy-950);
+    font-weight: 700;
+}
+
+.campo .form-control,
+.campo .form-select {
+    min-height: 48px;
+    border-color: rgba(13, 23, 46, 0.35);
+    border-radius: 2px;
+}
+
+.campo .form-control:focus,
+.campo .form-select:focus {
+    border-color: var(--gold-700);
+    box-shadow: 0 0 0 3px rgba(197, 160, 40, 0.35);
+}
+
+.campo .is-invalid {
+    border-color: #a1261b;
+}
+
+.field-hint {
+    margin: 0.35rem 0 0;
+    color: var(--ink-700);
+    font-size: 0.86rem;
+}
+
+.confirmacion-datos dd {
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Comprobante ---------- */
+.comprobante-motivo {
+    margin: 1rem 0;
+    text-align: left;
+}
+
+.comprobante-motivo h2 {
+    font-size: 1rem;
+}
+
+.comprobante-motivo p {
+    overflow-wrap: anywhere;
+}
+
+.comprobante-total-bloque {
+    font-size: 1.1rem;
+}
+
+@media (min-width: 576px) {
+    .salas {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 1200px) {
+    .salas {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}

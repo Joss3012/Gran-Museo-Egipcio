@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Mis compras', '/css/cliente.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Portal del visitante')}"></header>
+
+<div class="panel-layout">
+    <aside th:replace="~{fragments/cliente-sidebar :: menu(${seccion})}"></aside>
+
+    <main id="contenido-principal" class="panel-main">
+        <h1>Mis compras</h1>
+        <p class="panel-lead">Historial de tus compras de tickets. Las fechas del filtro corresponden a la <strong>fecha de compra</strong>.</p>
+
+        <section class="panel-card">
+            <h2 class="visually-hidden">Filtros</h2>
+            <form th:replace="~{fragments/panel :: filtros('/cliente/compras', 'Fecha de compra')}"></form>
+            <p class="panel-error mt-3" role="alert" th:if="${errorFiltro}" th:text="${errorFiltro}">Error</p>
+        </section>
+
+        <section class="panel-card" th:if="${pagina != null}">
+            <div class="table-responsive" th:unless="${pagina.isEmpty()}">
+                <table class="table panel-tabla">
+                    <caption th:text="${pagina.totalElements} + ' compra(s) encontrada(s)'">0 compras</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Código</th>
+                            <th scope="col">Fecha de compra</th>
+                            <th scope="col">Fecha de visita</th>
+                            <th scope="col">Horario</th>
+                            <th scope="col">Entradas</th>
+                            <th scope="col">Total</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c : ${pagina.content}">
+                            <td th:text="${c.codigo}">GME</td>
+                            <td th:text="${c.fechaCompra}">01/01/2026</td>
+                            <td th:text="${c.fechaVisita}">02/01/2026</td>
+                            <td th:text="${c.horaVisita}">10:00</td>
+                            <td th:text="${c.cantidadEntradas}">2</td>
+                            <td th:text="'USD ' + ${#numbers.formatDecimal(c.total, 1, 2, 'POINT')}">USD 0.00</td>
+                            <td><span th:replace="~{fragments/panel :: estado(${c.estado.name()})}"></span></td>
+                            <td><a class="btn btn-outline-navy btn-sm" th:href="@{/cliente/compras/{c}(c=${c.codigo})}">Ver comprobante</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav th:replace="~{fragments/panel :: paginacion(${pagina}, '/cliente/compras')}"></nav>
+
+            <div class="panel-vacio" th:if="${pagina.isEmpty()}">
+                <p>No se encontraron compras. Si aplicaste filtros, prueba a limpiarlos.</p>
+                <a class="btn btn-gold btn-sm" th:href="@{/tickets}">Comprar tickets</a>
+                <a class="btn btn-outline-navy btn-sm" th:href="@{/cliente/compras}">Limpiar filtros</a>
+            </div>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

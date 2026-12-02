@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Comprobante de compra', '/css/tickets.css')}"></head>
+<body>
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/navbar :: navbar(${paginaActiva})}"></header>
+
+<main id="contenido-principal" class="tickets-body">
+    <div class="container">
+        <ol class="ticket-steps no-print" aria-label="Pasos de la compra">
+            <li class="ticket-step is-completo"><span class="step-number" aria-hidden="true">✓</span> Fecha y horario <span class="visually-hidden">(completado)</span></li>
+            <li class="ticket-step is-completo"><span class="step-number" aria-hidden="true">✓</span> Entradas <span class="visually-hidden">(completado)</span></li>
+            <li class="ticket-step is-completo"><span class="step-number" aria-hidden="true">✓</span> Confirmación <span class="visually-hidden">(completado)</span></li>
+            <li class="ticket-step is-actual" aria-current="step"><span class="step-number" aria-hidden="true">4</span> Comprobante <span class="visually-hidden">(paso actual)</span></li>
+        </ol>
+
+        <article class="comprobante" th:object="${comprobante}" aria-labelledby="titulo-comprobante">
+            <header class="comprobante-cabecera">
+                <p class="comprobante-marca">Gran Museo Egipcio</p>
+                <h1 id="titulo-comprobante">Comprobante de compra</h1>
+                <p class="comprobante-sub">Proyecto académico</p>
+            </header>
+
+            <div class="comprobante-cuerpo">
+                <p class="comprobante-mensaje" th:if="*{estado.name() == 'PENDIENTE'}">Tu solicitud se encuentra pendiente de revisión</p>
+                <p class="comprobante-mensaje" th:if="*{estado.name() == 'APROBADA'}">Tu solicitud ha sido aprobada</p>
+                <p class="comprobante-mensaje" th:if="*{estado.name() == 'RECHAZADA'}">Tu solicitud no ha sido aprobada</p>
+                <p th:if="*{observacionRevision != null}"><strong>Observación:</strong> <span th:text="*{observacionRevision}">Texto</span></p>
+
+                <p class="estado-compra" th:classappend="'estado-compra--' + *{estado.name().toLowerCase()}">
+                    Estado: <strong th:text="*{estado.name()}">PENDIENTE</strong>
+                    <span th:text="'· ' + *{estado.etiqueta}">· Pendiente de aprobación</span>
+                </p>
+
+                <div class="comprobante-qr">
+                    <img th:src="@{/cliente/compras/{codigo}/qr(codigo=*{codigo})}" width="220" height="220"
+                         th:alt="'Código QR de la referencia de compra ' + *{codigo}">
+                    <p class="qr-nota">Referencia de solicitud, no válida como entrada de acceso.</p>
+                </div>
+
+                <p class="comprobante-codigo-label">Código de compra</p>
+                <p class="comprobante-codigo" th:text="*{codigo}">GME-XXXXXXXX-XXXX</p>
+
+                <dl class="comprobante-datos">
+                    <div><dt>Cliente</dt><dd th:text="*{nombreCliente}">Cliente</dd></div>
+                    <div><dt>Fecha de compra (hora del museo)</dt><dd th:text="*{fechaCompra}">Fecha</dd></div>
+                    <div><dt>Fecha de visita</dt><dd th:text="*{fechaVisita}">Fecha</dd></div>
+                    <div><dt>Horario</dt><dd th:text="*{horaVisita}">10:00</dd></div>
+                    <div><dt>Entradas</dt><dd th:text="*{cantidadTotal} + (*{cantidadTotal} == 1 ? ' visitante' : ' visitantes')">4 visitantes</dd></div>
+                </dl>
+
+                <div class="table-responsive">
+                    <table class="table comprobante-tabla">
+                        <caption class="visually-hidden">Detalle de entradas</caption>
+                        <thead>
+                            <tr><th scope="col">Entrada</th><th scope="col">Cantidad</th><th scope="col">Precio</th><th scope="col">Subtotal</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="linea : *{lineas}">
+                                <td th:text="${linea.tipoEntrada}">Adulto</td>
+                                <td th:text="${linea.cantidad}">2</td>
+                                <td th:text="'USD ' + ${#numbers.formatDecimal(linea.precioUnitario, 1, 2, 'POINT')}">USD 20.00</td>
+                                <td th:text="'USD ' + ${#numbers.formatDecimal(linea.subtotal, 1, 2, 'POINT')}">USD 40.00</td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th scope="row" colspan="3">Total de la compra</th>
+                                <td class="comprobante-total" th:text="'USD ' + *{#numbers.formatDecimal(total, 1, 2, 'POINT')}">USD 60.00</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="ticket-alert ticket-alert--info">
+                    <p class="mb-1" th:if="*{estado.name() == 'PENDIENTE'}"><strong>Tu solicitud está pendiente de revisión. Este comprobante no constituye todavía una entrada autorizada al museo.</strong></p>
+                    <p class="mb-1" th:if="*{estado.name() == 'RECHAZADA'}"><strong>Solicitud no autorizada: este comprobante no es válido como entrada.</strong></p>
+                    <p class="mb-0">Transacción simulada con fines académicos: no se realizó ningún cargo monetario real.</p>
+                </div>
+
+                <div class="comprobante-acciones no-print">
+                    <button class="btn btn-gold" type="button" data-imprimir>Imprimir comprobante</button>
+                    <a class="btn btn-outline-navy" th:href="@{/tickets}">Comprar más entradas</a>
+                    <a class="btn btn-outline-navy" th:href="@{/cliente/compras}">Volver a Mis compras</a>
+                    <a class="btn btn-link" th:href="@{/}">Regresar al inicio</a>
+                </div>
+            </div>
+        </article>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<script th:src="@{/js/tickets.js}"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Página no encontrada', '/css/auth.css')}"></head>
+<body>
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/navbar :: navbar('')}"></header>
+
+<main id="contenido-principal" class="auth-page">
+    <div class="container">
+        <section class="panel-card text-center" aria-labelledby="titulo-404">
+            <p class="error-code" aria-hidden="true">404</p>
+            <h1 id="titulo-404">Página no encontrada</h1>
+            <p class="auth-lead">El recurso que buscas no existe o no está disponible para tu cuenta.</p>
+            <a class="btn btn-gold" th:href="@{/}">Regresar al inicio</a>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

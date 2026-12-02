@@ -1,0 +1,14 @@
+# Tiempos de respuesta, app local -> Neon (PostgreSQL remoto). 01/12/2026. Segundos.
+== Tiempos (20 solicitudes cada una, segundos)
+fecha=2026-12-02 sala=1
+/                                                            n=20 min=0.904 prom=1.000 med=1.004 p95=1.098 max=1.111 codigos: 200=20
+/galeria                                                     n=20 min=0.205 prom=0.242 med=0.212 p95=0.310 max=0.318 codigos: 200=20
+/historia                                                    n=20 min=1.179 prom=1.235 med=1.211 p95=1.321 max=1.345 codigos: 200=20
+/api/tickets/horarios?fecha=2026-12-02                       n=20 min=0.302 prom=0.367 med=0.315 p95=0.481 max=0.789 codigos: 200=20
+/api/reservas/disponibilidad?salaId=1&fecha=2026-12-02       n=20 min=0.315 prom=0.394 med=0.406 p95=0.431 max=0.496 codigos: 200=20
+/models/historia/barca-solar-keops.glb                       n=20 min=0.003 prom=0.009 med=0.005 p95=0.028 max=0.032 codigos: 200=20
+/cliente/compras (cliente)                                   n=10 min=0.807 prom=0.875 max=0.917
+/admin/bitacora                                              n=10 min=1.501 prom=1.563 max=1.616
+/empleado/historial/compras                                  n=10 min=0.894 prom=1.018 max=1.112
+
+# Carga del modelo 3D (Playwright, Chromium, desde el clic en 'Explorar'), ms: 2964, 2405, 2452, 1874, 234 (prom. 1986)

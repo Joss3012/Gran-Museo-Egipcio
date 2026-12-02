@@ -1,0 +1,555 @@
+/* ---------- Encabezado ---------- */
+.tickets-hero {
+    padding: clamp(2.5rem, 6vw, 4.5rem) 0;
+    color: var(--sand-100);
+    background:
+        repeating-linear-gradient(45deg, transparent 0 38px, rgba(244, 235, 205, 0.06) 38px 39px),
+        linear-gradient(135deg, var(--navy-950), var(--navy-800));
+    border-bottom: 3px solid var(--gold-500);
+}
+
+.tickets-hero :focus-visible {
+    outline-color: var(--gold-500);
+}
+
+.tickets-hero .eyebrow {
+    color: var(--gold-500);
+}
+
+.tickets-hero h1 {
+    margin: 0;
+    color: var(--ivory);
+    font-size: clamp(2.1rem, 6vw, 3.6rem);
+}
+
+.tickets-lead {
+    max-width: 680px;
+    margin: 0.8rem 0 0;
+    font-size: clamp(1rem, 2.2vw, 1.15rem);
+}
+
+.tickets-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    font-size: 0.86rem;
+    list-style: none;
+}
+
+.tickets-breadcrumb li + li::before {
+    margin-right: 0.55rem;
+    color: var(--gold-500);
+    content: "/";
+}
+
+.tickets-breadcrumb a {
+    color: var(--sand-100);
+}
+
+.tickets-body {
+    padding: clamp(2rem, 5vw, 3.5rem) 0;
+    background: var(--sand-100);
+}
+
+/* ---------- Indicador de pasos ---------- */
+.ticket-steps {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+}
+
+.ticket-step {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem;
+    color: var(--ink-700);
+    background: var(--ivory);
+    border: 1px solid var(--line-light);
+    font-size: 0.86rem;
+    font-weight: 700;
+}
+
+.step-number {
+    display: grid;
+    flex: 0 0 auto;
+    width: 1.8rem;
+    height: 1.8rem;
+    place-items: center;
+    border: 2px solid var(--ink-500);
+    border-radius: 50%;
+}
+
+.ticket-step.is-actual {
+    color: var(--navy-950);
+    border-color: var(--gold-700);
+    box-shadow: inset 0 -3px 0 var(--gold-500);
+}
+
+.ticket-step.is-actual .step-number {
+    color: var(--navy-950);
+    background: var(--gold-500);
+    border-color: var(--gold-500);
+}
+
+.ticket-step.is-completo .step-number {
+    color: var(--ivory);
+    background: var(--navy-800);
+    border-color: var(--navy-800);
+}
+
+/* ---------- Paneles ---------- */
+.ticket-panel,
+.resumen {
+    padding: clamp(1.2rem, 4vw, 2rem);
+    background: var(--ivory);
+    border: 1px solid var(--line-light);
+}
+
+.ticket-panel h2,
+.resumen h2 {
+    margin-bottom: 0.4rem;
+    font-size: clamp(1.25rem, 3vw, 1.6rem);
+}
+
+.ticket-panel h2:focus {
+    outline: none;
+}
+
+.panel-help {
+    color: var(--ink-700);
+    font-size: 0.92rem;
+}
+
+.panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+.ticket-alert {
+    margin-bottom: 1rem;
+    padding: 0.9rem 1rem;
+    border-left: 4px solid;
+    font-size: 0.93rem;
+}
+
+.ticket-alert--error {
+    color: #7c1d14;
+    background: #fbeceb;
+    border-color: #a1261b;
+}
+
+.ticket-alert--info {
+    color: var(--navy-950);
+    background: #fbf5df;
+    border-color: var(--gold-700);
+}
+
+/* ---------- Calendario ---------- */
+.calendar {
+    max-width: 460px;
+}
+
+.calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.calendar-title {
+    margin: 0;
+    color: var(--navy-950);
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+}
+
+.calendar-nav {
+    width: 44px;
+    height: 44px;
+    color: var(--navy-950);
+    background: transparent;
+    border: 1px solid var(--line-light);
+    font-size: 1.4rem;
+}
+
+.calendar-nav:disabled {
+    opacity: 0.35;
+}
+
+.calendar-weekdays,
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.3rem;
+}
+
+.calendar-weekdays span {
+    color: var(--ink-500);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.calendar-day {
+    min-height: 44px;
+    color: var(--navy-950);
+    background: var(--ivory);
+    border: 1px solid var(--line-light);
+    font-weight: 700;
+}
+
+.calendar-day:hover:not(:disabled) {
+    border-color: var(--gold-700);
+}
+
+.calendar-day:disabled {
+    color: var(--ink-500);
+    background: #f1efe8;
+    text-decoration: line-through;
+}
+
+.calendar-day[aria-pressed="true"] {
+    color: var(--navy-950);
+    background: var(--gold-500);
+    border-color: var(--gold-700);
+    box-shadow: inset 0 0 0 2px var(--navy-950);
+}
+
+/* ---------- Horarios ---------- */
+.horarios {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 0.6rem;
+}
+
+.horario {
+    display: grid;
+    gap: 0.1rem;
+    min-height: 56px;
+    padding: 0.5rem;
+    color: var(--navy-950);
+    background: var(--ivory);
+    border: 1px solid var(--line-light);
+}
+
+.horario-hora {
+    font-weight: 800;
+}
+
+.horario-cupos {
+    font-size: 0.8rem;
+}
+
+.horario:disabled {
+    color: var(--ink-500);
+    background: #f1efe8;
+}
+
+.horario[aria-pressed="true"] {
+    background: var(--gold-500);
+    border-color: var(--gold-700);
+    box-shadow: inset 0 0 0 2px var(--navy-950);
+}
+
+.horario[aria-pressed="true"] .horario-hora::before {
+    content: "✓ ";
+}
+
+/* ---------- Entradas ---------- */
+.entradas {
+    display: grid;
+    gap: 0.8rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.entrada {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem 1rem;
+    align-items: center;
+    padding: 1rem;
+    border: 1px solid var(--line-light);
+    border-left: 3px solid var(--gold-500);
+}
+
+.entrada-info h3 {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.entrada-info p {
+    margin: 0;
+    color: var(--ink-700);
+    font-size: 0.9rem;
+}
+
+.entrada-info .entrada-precio {
+    color: var(--navy-950);
+    font-weight: 700;
+}
+
+.cantidad {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.cantidad-btn {
+    width: 44px;
+    height: 44px;
+    color: var(--navy-950);
+    background: var(--sand-100);
+    border: 1px solid rgba(197, 160, 40, 0.6);
+    font-size: 1.3rem;
+    font-weight: 800;
+}
+
+.cantidad-valor {
+    min-width: 2ch;
+    font-size: 1.15rem;
+    font-weight: 800;
+    text-align: center;
+}
+
+.entrada-subtotal {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--ink-700);
+    font-size: 0.88rem;
+}
+
+/* ---------- Resumen y confirmación ---------- */
+.resumen-datos div,
+.confirmacion-datos div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--line-light);
+}
+
+.resumen-datos dt,
+.confirmacion-datos dt {
+    color: var(--ink-500);
+    font-weight: 600;
+}
+
+.resumen-datos dd,
+.confirmacion-datos dd {
+    margin: 0;
+    color: var(--navy-950);
+    font-weight: 700;
+    text-align: right;
+}
+
+.resumen-lineas {
+    margin: 0.8rem 0;
+    padding-left: 1.1rem;
+    font-size: 0.9rem;
+}
+
+.resumen-total p {
+    margin: 0.2rem 0;
+}
+
+.resumen-importe strong {
+    color: var(--navy-950);
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+}
+
+.resumen-nota {
+    margin: 0.8rem 0 0;
+    color: var(--ink-700);
+    font-size: 0.78rem;
+}
+
+/* ---------- Comprobante ---------- */
+.comprobante {
+    max-width: 760px;
+    margin: 0 auto;
+    background: var(--ivory);
+    border: 1px solid var(--line-light);
+}
+
+.comprobante-cabecera {
+    padding: 1.5rem;
+    color: var(--sand-100);
+    text-align: center;
+    background: var(--navy-950);
+    border-bottom: 3px solid var(--gold-500);
+}
+
+.comprobante-marca {
+    margin: 0;
+    color: var(--gold-500);
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.17em;
+    text-transform: uppercase;
+}
+
+.comprobante-cabecera h1 {
+    margin: 0.3rem 0;
+    color: var(--ivory);
+    font-size: clamp(1.6rem, 5vw, 2.2rem);
+}
+
+.comprobante-sub {
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+.comprobante-cuerpo {
+    padding: clamp(1.2rem, 4vw, 2rem);
+    text-align: center;
+}
+
+.comprobante-mensaje {
+    color: var(--navy-950);
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.estado-compra {
+    display: inline-block;
+    padding: 0.4rem 0.9rem;
+    border: 2px solid;
+}
+
+.estado-compra--pendiente {
+    color: #6b4e00;
+    background: #fbf1cf;
+}
+
+.estado-compra--aprobada {
+    color: #174f2c;
+    background: #e8f3ec;
+}
+
+.estado-compra--rechazada {
+    color: #7c1d14;
+    background: #fbeceb;
+}
+
+.comprobante-qr img {
+    display: block;
+    width: 220px;
+    max-width: 100%;
+    height: auto;
+    margin: 1rem auto 0.3rem;
+    border: 1px solid var(--line-light);
+}
+
+.qr-nota {
+    color: var(--ink-700);
+    font-size: 0.8rem;
+}
+
+.comprobante-codigo-label {
+    margin: 1rem 0 0;
+    color: var(--ink-500);
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.comprobante-codigo {
+    color: var(--navy-950);
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 5vw, 1.9rem);
+    overflow-wrap: anywhere;
+}
+
+.comprobante-datos {
+    display: grid;
+    gap: 0.6rem;
+    margin: 1.2rem 0;
+    text-align: left;
+}
+
+.comprobante-datos dt {
+    color: var(--ink-500);
+    font-size: 0.8rem;
+}
+
+.comprobante-datos dd {
+    margin: 0;
+    color: var(--navy-950);
+    font-weight: 700;
+}
+
+.comprobante-tabla {
+    text-align: left;
+}
+
+.comprobante-total {
+    color: var(--navy-950);
+    font-weight: 800;
+}
+
+.comprobante-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 1.2rem;
+}
+
+/* ---------- Tablet y escritorio ---------- */
+@media (min-width: 576px) {
+    .comprobante-datos {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 768px) {
+    .ticket-steps {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+@media (min-width: 992px) {
+    .resumen {
+        position: sticky;
+        top: 1.5rem;
+    }
+}
+
+/* ---------- Impresión ---------- */
+@media print {
+    .site-header,
+    .site-footer,
+    .skip-link,
+    .no-print {
+        display: none !important;
+    }
+
+    .tickets-body {
+        padding: 0;
+        background: #fff;
+    }
+
+    .comprobante {
+        max-width: none;
+        border: 1px solid #000;
+    }
+
+    .comprobante-cabecera {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+}

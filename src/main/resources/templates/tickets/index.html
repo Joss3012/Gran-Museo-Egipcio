@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('Tickets', '/css/tickets.css')}"></head>
+<body>
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/navbar :: navbar(${paginaActiva})}"></header>
+
+<main id="contenido-principal">
+    <section class="tickets-hero" aria-labelledby="titulo-tickets">
+        <div class="container">
+            <nav aria-label="Migas de pan">
+                <ol class="tickets-breadcrumb">
+                    <li><a th:href="@{/}">Inicio</a></li>
+                    <li aria-current="page">Tickets</li>
+                </ol>
+            </nav>
+            <p class="eyebrow">Planifica tu visita</p>
+            <h1 id="titulo-tickets">Compra tu ticket</h1>
+            <p class="tickets-lead">Selecciona tu fecha, horario y tipo de entrada para comenzar tu viaje por el antiguo Egipto.</p>
+        </div>
+    </section>
+
+    <div class="tickets-body">
+        <div class="container" id="tickets-app"
+             th:attr="data-url-horarios=@{/api/tickets/horarios},data-url-fechas=@{/api/tickets/fechas},data-max-entradas=${maximoEntradas},data-hoy=${hoy},data-ultimo-dia=${ultimoDia},data-borrador-fecha=${borrador?.fecha},data-borrador-horario=${borrador?.horarioId},data-borrador-cantidades=${borrador?.cantidades}">
+
+            <ol class="ticket-steps" aria-label="Pasos de la compra">
+                <li class="ticket-step" data-indicador-paso="1"><span class="step-number" aria-hidden="true">1</span> Fecha y horario <span class="visually-hidden step-estado"></span></li>
+                <li class="ticket-step" data-indicador-paso="2"><span class="step-number" aria-hidden="true">2</span> Entradas <span class="visually-hidden step-estado"></span></li>
+                <li class="ticket-step" data-indicador-paso="3"><span class="step-number" aria-hidden="true">3</span> Confirmación <span class="visually-hidden step-estado"></span></li>
+                <li class="ticket-step" data-indicador-paso="4"><span class="step-number" aria-hidden="true">4</span> Comprobante <span class="visually-hidden step-estado"></span></li>
+            </ol>
+
+            <div class="ticket-alert ticket-alert--error" role="alert" th:if="${errorCompra != null}">
+                <strong>No se pudo registrar la compra.</strong> <span th:text="${errorCompra}">Mensaje</span>
+            </div>
+            <p class="ticket-alert ticket-alert--error" role="alert" id="mensajePaso" hidden></p>
+
+            <div class="row g-4">
+                <div class="col-12 col-lg-8">
+                    <!-- Paso 1: fecha y horario -->
+                    <section class="ticket-panel" data-paso="1" aria-labelledby="titulo-paso1">
+                        <h2 id="titulo-paso1">1. Selecciona la fecha</h2>
+                        <p class="panel-help">Las fechas sin horarios disponibles aparecen deshabilitadas.</p>
+                        <div class="calendar">
+                            <div class="calendar-header">
+                                <button class="calendar-nav" type="button" id="mesAnterior" aria-label="Mes anterior">‹</button>
+                                <p class="calendar-title" id="tituloMes" aria-live="polite">Mes</p>
+                                <button class="calendar-nav" type="button" id="mesSiguiente" aria-label="Mes siguiente">›</button>
+                            </div>
+                            <div class="calendar-weekdays" aria-hidden="true">
+                                <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+                            </div>
+                            <div class="calendar-grid" id="diasCalendario" role="group" aria-labelledby="tituloMes"></div>
+                        </div>
+
+                        <h2 class="mt-4" id="titulo-horarios">Selecciona el horario</h2>
+                        <p class="panel-help" id="estadoHorarios" aria-live="polite">Primero elige una fecha.</p>
+                        <div class="horarios" id="listaHorarios" role="group" aria-labelledby="titulo-horarios"></div>
+
+                        <div class="panel-actions">
+                            <button class="btn btn-gold btn-lg" type="button" data-ir-paso="2">Continuar a entradas</button>
+                        </div>
+                    </section>
+
+                    <!-- Paso 2: entradas -->
+                    <section class="ticket-panel" data-paso="2" aria-labelledby="titulo-paso2" hidden>
+                        <h2 id="titulo-paso2">2. Tus entradas</h2>
+                        <p class="panel-help">Máximo <span th:text="${maximoEntradas}">10</span> entradas por compra y sin superar los cupos del horario.</p>
+                        <ul class="entradas">
+                            <li class="entrada" th:each="tipo : ${tiposEntrada}"
+                                th:attr="data-tipo-id=${tipo.id},data-nombre=${tipo.nombre},data-precio-centavos=${tipo.precio.movePointRight(2).intValue()}">
+                                <div class="entrada-info">
+                                    <h3 th:text="${tipo.nombre}">Adulto</h3>
+                                    <p th:text="${tipo.descripcion}">Entrada general</p>
+                                    <p class="entrada-precio">USD <span th:text="${#numbers.formatDecimal(tipo.precio, 1, 2, 'POINT')}">20.00</span></p>
+                                </div>
+                                <div class="cantidad">
+                                    <button class="cantidad-btn" type="button" data-accion="restar"
+                                            th:attr="aria-label='Quitar una entrada ' + ${tipo.nombre}">−</button>
+                                    <output class="cantidad-valor" aria-live="polite"
+                                            th:attr="aria-label='Cantidad de entradas ' + ${tipo.nombre}">0</output>
+                                    <button class="cantidad-btn" type="button" data-accion="sumar"
+                                            th:attr="aria-label='Añadir una entrada ' + ${tipo.nombre}">+</button>
+                                </div>
+                                <p class="entrada-subtotal">Subtotal: <span class="subtotal-valor">USD 0.00</span></p>
+                            </li>
+                        </ul>
+                        <p class="panel-help" th:if="${#lists.isEmpty(tiposEntrada)}">No hay tipos de entrada disponibles en este momento.</p>
+                        <div class="panel-actions">
+                            <button class="btn btn-outline-navy" type="button" data-ir-paso="1">Regresar</button>
+                            <button class="btn btn-gold btn-lg" type="button" data-ir-paso="3">Continuar con la compra</button>
+                        </div>
+                    </section>
+
+                    <!-- Paso 3: confirmación -->
+                    <section class="ticket-panel" data-paso="3" aria-labelledby="titulo-paso3" hidden>
+                        <h2 id="titulo-paso3">3. Confirma tu compra</h2>
+
+                        <div sec:authorize="hasRole('CLIENTE')">
+                            <dl class="confirmacion-datos">
+                                <div><dt>Cliente</dt><dd th:text="${nombreCliente}">Nombre</dd></div>
+                                <div><dt>Correo de la cuenta</dt><dd th:text="${correoCliente}">correo</dd></div>
+                                <div><dt>Visita</dt><dd data-resumen-visita>—</dd></div>
+                                <div><dt>Estado inicial</dt><dd>PENDIENTE de aprobación</dd></div>
+                            </dl>
+                            <div class="ticket-alert ticket-alert--info">
+                                <p class="mb-1"><strong>Esta es una compra simulada con fines académicos. No se realizará ningún cargo monetario real.</strong></p>
+                                <p class="mb-0">Tu solicitud quedará pendiente de aprobación por parte del administrador.</p>
+                            </div>
+                            <form th:action="@{/cliente/compras}" method="post" id="formCompra">
+                                <input type="hidden" name="horarioId" id="campoHorario">
+                                <input type="hidden" name="tokenOperacion" th:value="${tokenOperacion}">
+                                <input type="hidden" name="totalEsperado" id="campoTotalEsperado">
+                                <div id="camposEntradas"></div>
+                                <div class="panel-actions">
+                                    <button class="btn btn-outline-navy" type="button" data-ir-paso="2">Regresar</button>
+                                    <button class="btn btn-gold btn-lg" type="submit" id="botonConfirmar">Confirmar compra</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div sec:authorize="isAnonymous()" class="ticket-alert ticket-alert--info">
+                            <p><strong>Debes iniciar sesión para confirmar tu compra.</strong></p>
+                            <p>Guardaremos tu selección mientras inicias sesión y la recuperarás al volver.</p>
+                            <!-- La selección se guarda en la sesión del servidor (no en el navegador). -->
+                            <form th:action="@{/tickets/borrador}" method="post" id="formBorrador"
+                                  class="d-flex flex-column flex-sm-row flex-wrap gap-2">
+                                <input type="hidden" name="fecha">
+                                <input type="hidden" name="horarioId">
+                                <div data-campos-borrador></div>
+                                <button class="btn btn-gold" type="submit">Iniciar sesión y continuar</button>
+                                <a class="btn btn-outline-navy" th:href="@{/registro}">Crear cuenta</a>
+                                <button class="btn btn-link" type="button" data-ir-paso="2">Regresar a mis entradas</button>
+                            </form>
+                        </div>
+
+                        <div sec:authorize="isAuthenticated() and !hasRole('CLIENTE')" class="ticket-alert ticket-alert--info">
+                            <p class="mb-2"><strong>Solo las cuentas de cliente pueden comprar tickets.</strong></p>
+                            <button class="btn btn-outline-navy" type="button" data-ir-paso="2">Regresar</button>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Resumen siempre visible (debajo en móvil, columna lateral en escritorio) -->
+                <aside class="col-12 col-lg-4" aria-labelledby="titulo-resumen">
+                    <div class="resumen">
+                        <h2 id="titulo-resumen">Resumen de compra</h2>
+                        <dl class="resumen-datos">
+                            <div><dt>Fecha</dt><dd id="resumenFecha">Sin seleccionar</dd></div>
+                            <div><dt>Horario</dt><dd id="resumenHora">Sin seleccionar</dd></div>
+                        </dl>
+                        <ul class="resumen-lineas" id="resumenLineas"></ul>
+                        <div class="resumen-total" aria-live="polite">
+                            <p>Entradas: <strong id="resumenCantidad">0</strong></p>
+                            <p class="resumen-importe">Total: <strong id="resumenTotal">USD 0.00</strong></p>
+                        </div>
+                        <p class="resumen-nota">Importe informativo en dólares (USD). El total definitivo lo calcula el servidor con los precios vigentes. Precios y horarios demostrativos del proyecto académico.</p>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<script th:src="@{/js/calendario.js}"></script>
+<script th:src="@{/js/tickets.js}"></script>
+</body>
+</html>

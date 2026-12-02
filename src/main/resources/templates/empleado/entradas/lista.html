@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Tipos de entrada', '/css/empleado.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Gestión del museo')}"></header>
+<div class="panel-layout">
+    <aside th:replace="~{fragments/empleado-sidebar :: menu(${seccion})}"></aside>
+    <main id="contenido-principal" class="panel-main">
+        <div class="panel-titulo">
+            <div>
+                <h1>Tipos de entrada</h1>
+                <p class="panel-lead">Categorías y precios de la página Tickets. Un cambio de precio solo afecta a compras nuevas;
+                    un tipo desactivado deja de ofrecerse, pero las compras anteriores lo conservan.</p>
+            </div>
+            <a class="btn btn-gold" th:href="@{/empleado/entradas/nueva}">+ Nuevo tipo</a>
+        </div>
+        <div th:replace="~{fragments/empleado :: mensajes}"></div>
+        <section class="panel-card">
+            <div class="table-responsive">
+                <table class="table panel-tabla">
+                    <caption th:text="${tipos.size()} + ' tipo(s) de entrada'">0</caption>
+                    <thead>
+                        <tr><th scope="col">Nombre</th><th scope="col">Descripción</th><th scope="col">Precio</th>
+                            <th scope="col">Estado</th><th scope="col">Acciones</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="t : ${tipos}">
+                            <td th:text="${t.nombre}">Adulto</td>
+                            <td class="panel-celda-texto" th:text="${t.descripcion} ?: '—'">Descripción</td>
+                            <td th:text="'USD ' + ${#numbers.formatDecimal(t.precio, 1, 2, 'POINT')}">USD 20.00</td>
+                            <td><span th:replace="~{fragments/empleado :: activo(${t.activo})}"></span></td>
+                            <td class="panel-acciones">
+                                <a class="btn btn-outline-navy btn-sm" th:href="@{/empleado/entradas/{id}/editar(id=${t.id})}">Editar<span class="visually-hidden" th:text="' ' + ${t.nombre}"></span></a>
+                                <form th:replace="~{fragments/empleado :: botonEstado('/empleado/entradas', ${t.id}, ${t.activo}, ${t.nombre})}"></form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/empleado.js}"></script>
+</body>
+</html>

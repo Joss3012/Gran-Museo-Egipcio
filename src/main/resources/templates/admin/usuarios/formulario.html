@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Nuevo usuario', '/css/empleado.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Administración del sistema')}"></header>
+<div class="panel-layout">
+    <aside th:replace="~{fragments/admin-sidebar :: menu(${seccion})}"></aside>
+    <main id="contenido-principal" class="panel-main">
+        <h1>Nuevo usuario</h1>
+        <p class="panel-lead">Los campos con * son obligatorios. La contraseña se guarda cifrada con BCrypt y nunca se muestra.</p>
+
+        <section class="panel-card panel-form-ancho">
+            <!-- Las contraseñas nunca se vuelven a escribir en el HTML (value vacío). -->
+            <form method="post" th:action="@{/admin/usuarios}" th:object="${nuevo}" novalidate data-formulario>
+                <div th:replace="~{fragments/empleado :: erroresGlobales}"></div>
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="nombres">Nombres *</label>
+                        <input class="form-control" th:field="*{nombres}" maxlength="100" autocomplete="off" th:classappend="${#fields.hasErrors('nombres')} ? ' is-invalid'">
+                        <p class="panel-error" th:if="${#fields.hasErrors('nombres')}" th:errors="*{nombres}">Error</p>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="apellidos">Apellidos *</label>
+                        <input class="form-control" th:field="*{apellidos}" maxlength="100" autocomplete="off" th:classappend="${#fields.hasErrors('apellidos')} ? ' is-invalid'">
+                        <p class="panel-error" th:if="${#fields.hasErrors('apellidos')}" th:errors="*{apellidos}">Error</p>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="correo">Correo electrónico *</label>
+                        <input class="form-control" type="email" th:field="*{correo}" maxlength="254" autocomplete="off" th:classappend="${#fields.hasErrors('correo')} ? ' is-invalid'">
+                        <p class="panel-error" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}">Error</p>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="rolId">Rol *</label>
+                        <select class="form-select" th:field="*{rolId}" data-rol-admin th:classappend="${#fields.hasErrors('rolId')} ? ' is-invalid'">
+                            <option value="">Selecciona</option>
+                            <option th:each="r : ${roles}" th:value="${r.id}" th:text="${r.nombre}" th:attr="data-nombre=${r.nombre}">CLIENTE</option>
+                        </select>
+                        <p class="panel-error" th:if="${#fields.hasErrors('rolId')}" th:errors="*{rolId}">Error</p>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="password">Contraseña inicial *</label>
+                        <div class="password-wrapper">
+                            <input class="form-control" type="password" id="password" name="password" value="" minlength="8" autocomplete="new-password"
+                                   th:classappend="${#fields.hasErrors('password')} ? ' is-invalid'">
+                            <button class="password-toggle" type="button" data-toggle-password="password" aria-controls="password" aria-pressed="false">Mostrar</button>
+                        </div>
+                        <p class="panel-hint">Al menos 8 caracteres.</p>
+                        <p class="panel-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Error</p>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="confirmarPassword">Confirmar contraseña *</label>
+                        <div class="password-wrapper">
+                            <input class="form-control" type="password" id="confirmarPassword" name="confirmarPassword" value="" autocomplete="new-password"
+                                   th:classappend="${#fields.hasErrors('confirmarPassword')} ? ' is-invalid'">
+                            <button class="password-toggle" type="button" data-toggle-password="confirmarPassword" aria-controls="confirmarPassword" aria-pressed="false">Mostrar</button>
+                        </div>
+                        <p class="panel-error" th:if="${#fields.hasErrors('confirmarPassword')}" th:errors="*{confirmarPassword}">Error</p>
+                    </div>
+                </div>
+                <div class="panel-confirmacion mt-3" data-confirmacion-admin>
+                    <label class="form-label" for="passwordAdmin">Confirma TU contraseña de administrador (obligatorio solo si el rol es ADMINISTRADOR)</label>
+                    <input class="form-control" type="password" id="passwordAdmin" name="passwordAdmin" value="" autocomplete="current-password">
+                </div>
+                <div th:replace="~{fragments/empleado :: botonesFormulario('/admin/usuarios')}"></div>
+            </form>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/auth.js}"></script>
+<script th:src="@{/js/empleado.js}"></script>
+</body>
+</html>

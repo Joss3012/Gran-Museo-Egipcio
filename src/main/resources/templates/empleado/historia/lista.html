@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Historia', '/css/empleado.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Gestión del museo')}"></header>
+<div class="panel-layout">
+    <aside th:replace="~{fragments/empleado-sidebar :: menu(${seccion})}"></aside>
+    <main id="contenido-principal" class="panel-main">
+        <div class="panel-titulo">
+            <div>
+                <h1>Historia</h1>
+                <p class="panel-lead">Textos, indicadores, legado e imagen de la página Historia, y el modelo 3D de la barca solar.</p>
+            </div>
+            <a class="btn btn-gold" th:href="@{/empleado/historia/nuevo}">+ Nuevo contenido</a>
+        </div>
+        <div th:replace="~{fragments/empleado :: mensajes}"></div>
+
+        <section class="panel-card" aria-labelledby="titulo-contenidos">
+            <h2 id="titulo-contenidos">Contenidos</h2>
+            <div class="table-responsive">
+                <table class="table panel-tabla">
+                    <caption th:text="${contenidos.size()} + ' contenido(s), agrupados por sección'">0</caption>
+                    <thead>
+                        <tr><th scope="col">Sección</th><th scope="col">Título</th><th scope="col">Orden</th>
+                            <th scope="col">Estado</th><th scope="col">Acciones</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c : ${contenidos}">
+                            <td th:text="${c.seccion.etiqueta}">Historia</td>
+                            <td class="panel-celda-texto" th:text="${c.titulo}">Título</td>
+                            <td th:text="${c.ordenVisualizacion}">1</td>
+                            <td><span th:replace="~{fragments/empleado :: activo(${c.activo})}"></span></td>
+                            <td class="panel-acciones">
+                                <a class="btn btn-outline-navy btn-sm" th:href="@{/empleado/historia/{id}/editar(id=${c.id})}">Editar<span class="visually-hidden" th:text="' ' + ${c.titulo}"></span></a>
+                                <form th:replace="~{fragments/empleado :: botonEstado('/empleado/historia', ${c.id}, ${c.activo}, ${c.titulo})}"></form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="panel-hint">Las secciones Historia, Indicadores, Barca y Legado deben conservar al menos un contenido activo.</p>
+        </section>
+
+        <section class="panel-card" aria-labelledby="titulo-modelo">
+            <h2 id="titulo-modelo">Modelo 3D</h2>
+            <p class="panel-hint">Se administran los datos del modelo; el archivo GLB ya forma parte del proyecto. En los listados se muestra solo su imagen previa.</p>
+            <ul class="panel-lista">
+                <li th:each="m : ${modelos}">
+                    <img class="panel-miniatura" th:src="@{${m.rutaImagenPrevia}}" alt="" width="64" height="48" loading="lazy">
+                    <div>
+                        <p class="panel-lista-titulo" th:text="${m.nombre}">Modelo</p>
+                        <p class="panel-lista-detalle" th:text="${m.rutaModelo}">/models/x.glb</p>
+                    </div>
+                    <span th:replace="~{fragments/empleado :: activo(${m.activo})}"></span>
+                    <a class="btn btn-outline-navy btn-sm" th:href="@{/empleado/modelos/{id}/editar(id=${m.id})}">Editar<span class="visually-hidden" th:text="' ' + ${m.nombre}"></span></a>
+                    <form th:replace="~{fragments/empleado :: botonEstado('/empleado/modelos', ${m.id}, ${m.activo}, ${m.nombre})}"></form>
+                </li>
+            </ul>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/empleado.js}"></script>
+</body>
+</html>

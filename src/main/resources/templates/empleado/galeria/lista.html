@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Galería', '/css/empleado.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Gestión del museo')}"></header>
+<div class="panel-layout">
+    <aside th:replace="~{fragments/empleado-sidebar :: menu(${seccion})}"></aside>
+    <main id="contenido-principal" class="panel-main">
+        <div class="panel-titulo">
+            <div>
+                <h1>Galería</h1>
+                <p class="panel-lead">Imágenes de la galería pública. Las inactivas no se muestran a los visitantes.</p>
+            </div>
+            <a class="btn btn-gold" th:href="@{/empleado/galeria/nueva}">+ Agregar imagen</a>
+        </div>
+        <div th:replace="~{fragments/empleado :: mensajes}"></div>
+
+        <section class="panel-card">
+            <h2 class="visually-hidden">Filtros</h2>
+            <form class="panel-filtros" method="get" th:action="@{/empleado/galeria}">
+                <div>
+                    <label class="form-label" for="categoria">Categoría</label>
+                    <select class="form-select" id="categoria" name="categoria">
+                        <option value="">Todas</option>
+                        <option th:each="c : ${categorias}" th:value="${c}" th:text="${c.etiqueta}" th:selected="${c == categoriaFiltro}">Esculturas</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="estado">Estado</label>
+                    <select class="form-select" id="estado" name="estado">
+                        <option value="">Todos</option>
+                        <option value="activos" th:selected="${estadoFiltro == 'activos'}">Activos</option>
+                        <option value="inactivos" th:selected="${estadoFiltro == 'inactivos'}">Inactivos</option>
+                    </select>
+                </div>
+                <div></div>
+                <div class="panel-filtros-botones">
+                    <button class="btn btn-gold" type="submit">Buscar</button>
+                    <a class="btn btn-outline-navy" th:href="@{/empleado/galeria}">Limpiar filtros</a>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel-card">
+            <div class="table-responsive" th:unless="${imagenesGaleria.isEmpty()}">
+                <table class="table panel-tabla">
+                    <caption th:text="${imagenesGaleria.size()} + ' imagen(es)'">0</caption>
+                    <thead>
+                        <tr><th scope="col">Miniatura</th><th scope="col">Título</th><th scope="col">Categoría</th>
+                            <th scope="col">Orden</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="i : ${imagenesGaleria}">
+                            <td><img class="panel-miniatura" th:src="@{${i.rutaImagen}}" alt="" width="64" height="48" loading="lazy"></td>
+                            <td class="panel-celda-texto" th:text="${i.titulo}">Título</td>
+                            <td th:text="${i.categoria.etiqueta}">Esculturas</td>
+                            <td th:text="${i.ordenVisualizacion}">1</td>
+                            <td><span th:replace="~{fragments/empleado :: activo(${i.activo})}"></span></td>
+                            <td class="panel-acciones">
+                                <a class="btn btn-outline-navy btn-sm" th:href="@{/empleado/galeria/{id}/editar(id=${i.id})}">Editar<span class="visually-hidden" th:text="' ' + ${i.titulo}"></span></a>
+                                <form th:replace="~{fragments/empleado :: botonEstado('/empleado/galeria', ${i.id}, ${i.activo}, ${i.titulo})}"></form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="panel-vacio" th:if="${imagenesGaleria.isEmpty()}">No hay imágenes con los filtros seleccionados.</p>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/empleado.js}"></script>
+</body>
+</html>

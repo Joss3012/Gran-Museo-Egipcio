@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Compras', '/css/empleado.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Administración del sistema')}"></header>
+<div class="panel-layout">
+    <aside th:replace="~{fragments/admin-sidebar :: menu(${seccion})}"></aside>
+    <main id="contenido-principal" class="panel-main">
+        <h1 th:text="${filtro.estado == 'PENDIENTE'} ? 'Compras pendientes' : 'Compras'">Compras</h1>
+        <p class="panel-lead">Compras simuladas de todos los clientes. Las fechas del filtro corresponden a la <strong>fecha de compra</strong>.
+            Abre una compra pendiente para aprobarla o rechazarla.</p>
+
+        <section class="panel-card">
+            <h2 class="visually-hidden">Filtros</h2>
+            <form class="panel-filtros panel-filtros--cinco" method="get" th:action="@{/admin/compras}" th:object="${filtro}">
+                <div><label class="form-label" for="desde">Fecha de compra desde</label>
+                    <input class="form-control" type="date" id="desde" name="desde" th:value="*{desde}"></div>
+                <div><label class="form-label" for="hasta">Fecha de compra hasta</label>
+                    <input class="form-control" type="date" id="hasta" name="hasta" th:value="*{hasta}"></div>
+                <div><label class="form-label" for="estado">Estado</label>
+                    <select class="form-select" id="estado" name="estado">
+                        <option value="">Todos</option>
+                        <option value="PENDIENTE" th:selected="*{estado == 'PENDIENTE'}">Pendiente</option>
+                        <option value="APROBADA" th:selected="*{estado == 'APROBADA'}">Aprobada</option>
+                        <option value="RECHAZADA" th:selected="*{estado == 'RECHAZADA'}">Rechazada</option>
+                    </select></div>
+                <div><label class="form-label" for="texto">Cliente o código</label>
+                    <input class="form-control" id="texto" name="texto" maxlength="100" th:value="*{texto}"></div>
+                <div class="panel-filtros-botones">
+                    <button class="btn btn-gold" type="submit">Buscar</button>
+                    <a class="btn btn-outline-navy" th:href="@{/admin/compras(estado='')}">Ver todas</a>
+                </div>
+            </form>
+            <p class="panel-error mt-3" role="alert" th:if="${errorFiltro}" th:text="${errorFiltro}">Error</p>
+        </section>
+
+        <section class="panel-card" th:if="${pagina != null}">
+            <div class="table-responsive" th:unless="${pagina.isEmpty()}">
+                <table class="table panel-tabla">
+                    <caption th:text="${pagina.totalElements} + ' compra(s)'">0</caption>
+                    <thead>
+                        <tr><th scope="col">Código</th><th scope="col">Cliente</th><th scope="col">Fecha de compra</th>
+                            <th scope="col">Visita</th><th scope="col">Total</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c : ${pagina.content}">
+                            <td th:text="${c.codigo}">GME</td>
+                            <td><span th:text="${c.cliente}">Cliente</span><small class="d-block" th:text="${c.correo}">correo</small></td>
+                            <td th:text="${c.fechaCompra}">01/12/2026</td>
+                            <td th:text="${c.fechaVisita} + ' ' + ${c.hora}">02/12/2026 10:00</td>
+                            <td th:text="'USD ' + ${#numbers.formatDecimal(c.total, 1, 2, 'POINT')}">USD 0.00</td>
+                            <td><span th:replace="~{fragments/panel :: estado(${c.estado})}"></span></td>
+                            <td><a class="btn btn-outline-navy btn-sm" th:href="@{/admin/compras/{c}(c=${c.codigo})}">Ver solicitud<span class="visually-hidden" th:text="' ' + ${c.codigo}"></span></a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav class="panel-paginacion" aria-label="Paginación" th:if="${pagina.totalPages > 1}">
+                <a class="btn btn-outline-navy btn-sm" th:if="${pagina.hasPrevious()}"
+                   th:href="@{/admin/compras(desde=${filtro.desde},hasta=${filtro.hasta},estado=${filtro.estado} ?: '',texto=${filtro.texto},pagina=${pagina.number - 1})}">‹ Anterior</a>
+                <span th:text="'Página ' + ${pagina.number + 1} + ' de ' + ${pagina.totalPages}">Página 1</span>
+                <a class="btn btn-outline-navy btn-sm" th:if="${pagina.hasNext()}"
+                   th:href="@{/admin/compras(desde=${filtro.desde},hasta=${filtro.hasta},estado=${filtro.estado} ?: '',texto=${filtro.texto},pagina=${pagina.number + 1})}">Siguiente ›</a>
+            </nav>
+            <p class="panel-vacio" th:if="${pagina.isEmpty()}">No hay compras con los filtros seleccionados.</p>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

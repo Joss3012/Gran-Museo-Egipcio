@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${idRegistro == null} ? 'Nuevo tipo de entrada' : 'Editar tipo de entrada', '/css/empleado.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Gestión del museo')}"></header>
+<div class="panel-layout">
+    <aside th:replace="~{fragments/empleado-sidebar :: menu(${seccion})}"></aside>
+    <main id="contenido-principal" class="panel-main">
+        <h1 th:text="${idRegistro == null} ? 'Nuevo tipo de entrada' : 'Editar tipo de entrada'">Tipo de entrada</h1>
+        <p class="panel-lead">Los campos con * son obligatorios. Las compras anteriores conservan sus precios históricos.</p>
+        <section class="panel-card panel-form">
+            <form method="post" th:object="${tipoEntrada}" novalidate data-formulario
+                  th:action="${idRegistro == null} ? @{/empleado/entradas} : @{/empleado/entradas/{id}/actualizar(id=${idRegistro})}">
+                <div th:replace="~{fragments/empleado :: erroresGlobales}"></div>
+                <div class="mb-3">
+                    <label class="form-label" for="nombre">Nombre *</label>
+                    <input class="form-control" th:field="*{nombre}" maxlength="50" th:classappend="${#fields.hasErrors('nombre')} ? ' is-invalid'">
+                    <p class="panel-error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">Error</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="descripcion">Descripción</label>
+                    <input class="form-control" th:field="*{descripcion}" maxlength="250">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="precio">Precio (USD) *</label>
+                    <input class="form-control" type="number" min="0" step="0.01" th:field="*{precio}" th:classappend="${#fields.hasErrors('precio')} ? ' is-invalid'">
+                    <p class="panel-error" th:if="${#fields.hasErrors('precio')}" th:errors="*{precio}">Error</p>
+                </div>
+                <div th:replace="~{fragments/empleado :: botonesFormulario('/empleado/entradas')}"></div>
+            </form>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/empleado.js}"></script>
+</body>
+</html>

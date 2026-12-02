@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('Reservas', '/css/reservas.css')}"></head>
+<body>
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/navbar :: navbar(${paginaActiva})}"></header>
+
+<main id="contenido-principal">
+    <section class="tickets-hero" aria-labelledby="titulo-reservas">
+        <div class="container">
+            <nav aria-label="Migas de pan">
+                <ol class="tickets-breadcrumb">
+                    <li><a th:href="@{/}">Inicio</a></li>
+                    <li aria-current="page">Reservas</li>
+                </ol>
+            </nav>
+            <p class="eyebrow">Espacios que inspiran historia</p>
+            <h1 id="titulo-reservas">Reserva tu sala</h1>
+            <p class="tickets-lead">Encuentra el espacio ideal para realizar conferencias, exposiciones y eventos culturales en el Gran Museo Egipcio.</p>
+        </div>
+    </section>
+
+    <div class="tickets-body">
+        <div class="container" id="reservas-app"
+             th:attr="data-url-disponibilidad=@{/api/reservas/disponibilidad},data-url-cotizacion=@{/api/reservas/cotizacion},data-hoy=${hoy},data-ultimo-dia=${ultimoDia},data-duracion-min=${reglas.duracionMinimaHoras},data-duracion-max=${reglas.duracionMaximaHoras},data-borrador-sala=${borrador?.salaId},data-borrador-fecha=${borrador?.fechaEvento},data-borrador-inicio=${borrador?.horaInicio},data-borrador-fin=${borrador?.horaFin},data-borrador-asistentes=${borrador?.numeroAsistentes},data-borrador-tipo=${borrador?.tipoEvento}">
+
+            <ol class="ticket-steps" aria-label="Pasos de la reserva">
+                <li class="ticket-step" data-indicador-paso="1"><span class="step-number" aria-hidden="true">1</span> Sala y horario <span class="visually-hidden step-estado"></span></li>
+                <li class="ticket-step" data-indicador-paso="2"><span class="step-number" aria-hidden="true">2</span> Datos del evento <span class="visually-hidden step-estado"></span></li>
+                <li class="ticket-step" data-indicador-paso="3"><span class="step-number" aria-hidden="true">3</span> Confirmación <span class="visually-hidden step-estado"></span></li>
+                <li class="ticket-step" data-indicador-paso="4"><span class="step-number" aria-hidden="true">4</span> Comprobante <span class="visually-hidden step-estado"></span></li>
+            </ol>
+
+            <div class="ticket-alert ticket-alert--error" role="alert" th:if="${errorReserva != null}">
+                <strong>No se pudo registrar la reserva.</strong> <span th:text="${errorReserva}">Mensaje</span>
+            </div>
+            <p class="ticket-alert ticket-alert--error" role="alert" id="mensajePaso" hidden></p>
+
+            <div class="row g-4">
+                <div class="col-12 col-lg-8">
+                    <!-- Paso 1: sala, fecha y bloques -->
+                    <section class="ticket-panel" data-paso="1" aria-labelledby="titulo-paso1">
+                        <h2 id="titulo-paso1">1. Selecciona un espacio</h2>
+                        <p class="panel-help">Espacios, capacidades y precios demostrativos del proyecto académico.</p>
+                        <ul class="salas">
+                            <li class="sala" th:each="sala : ${salas}"
+                                th:attr="data-sala-id=${sala.id},data-capacidad=${sala.capacidad},data-precio-centavos=${sala.precioHora.movePointRight(2).intValue()}">
+                                <img class="sala-imagen" th:if="${sala.rutaImagen != null}" th:src="@{${sala.rutaImagen}}"
+                                     th:alt="${sala.textoAlternativo}" width="400" height="300" loading="lazy" decoding="async">
+                                <div class="sala-cuerpo">
+                                    <h3 class="sala-nombre" th:text="${sala.nombre}">Sala</h3>
+                                    <p class="sala-descripcion" th:text="${sala.descripcion}">Descripción</p>
+                                    <ul class="sala-datos">
+                                        <li>Capacidad: <strong th:text="${sala.capacidad} + ' personas'">50 personas</strong></li>
+                                        <li>Precio: <strong class="sala-precio" th:text="'USD ' + ${#numbers.formatDecimal(sala.precioHora, 1, 2, 'POINT')} + ' / hora'">USD 40.00 / hora</strong></li>
+                                        <li>Horario: <strong class="sala-horario" th:text="${#temporals.format(sala.horaApertura, 'HH:mm')} + ' – ' + ${#temporals.format(sala.horaCierre, 'HH:mm')}">09:00 – 18:00</strong></li>
+                                        <li th:if="${sala.equipamiento != null}">Equipamiento: <span class="sala-equipamiento" th:text="${sala.equipamiento}">Proyector</span></li>
+                                    </ul>
+                                    <button class="btn btn-outline-navy sala-boton" type="button" aria-pressed="false"
+                                            th:attr="aria-label='Seleccionar ' + ${sala.nombre}">Seleccionar sala</button>
+                                </div>
+                            </li>
+                        </ul>
+                        <p class="panel-help" th:if="${#lists.isEmpty(salas)}">No hay salas disponibles en este momento.</p>
+
+                        <div class="sala-elegida" id="salaElegida" hidden>
+                            <h2 class="mt-4">Espacio seleccionado: <span id="nombreSalaElegida">—</span></h2>
+                            <p class="panel-help" id="detalleSalaElegida"></p>
+                        </div>
+
+                        <h2 class="mt-4">2. Selecciona la fecha</h2>
+                        <div class="calendar">
+                            <div class="calendar-header">
+                                <button class="calendar-nav" type="button" id="mesAnterior" aria-label="Mes anterior">‹</button>
+                                <p class="calendar-title" id="tituloMes" aria-live="polite">Mes</p>
+                                <button class="calendar-nav" type="button" id="mesSiguiente" aria-label="Mes siguiente">›</button>
+                            </div>
+                            <div class="calendar-weekdays" aria-hidden="true">
+                                <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+                            </div>
+                            <div class="calendar-grid" id="diasCalendario" role="group" aria-labelledby="tituloMes"></div>
+                        </div>
+
+                        <h2 class="mt-4" id="titulo-bloques">3. Selecciona el horario</h2>
+                        <p class="panel-help">Pulsa el bloque de inicio y luego el último bloque de tu evento
+                            (<span th:text="${reglas.duracionMinimaHoras}">1</span> a <span th:text="${reglas.duracionMaximaHoras}">4</span> horas seguidas).</p>
+                        <ul class="leyenda" aria-label="Leyenda de disponibilidad">
+                            <li><span class="muestra muestra--libre" aria-hidden="true"></span> Disponible</li>
+                            <li><span class="muestra muestra--ocupado" aria-hidden="true">✕</span> Ocupado</li>
+                            <li><span class="muestra muestra--seleccionado" aria-hidden="true">✓</span> Seleccionado</li>
+                            <li><span class="muestra muestra--pasado" aria-hidden="true">–</span> Horario transcurrido</li>
+                        </ul>
+                        <p class="panel-help" id="estadoBloques" aria-live="polite">Selecciona una sala y una fecha.</p>
+                        <div class="bloques" id="listaBloques" role="group" aria-labelledby="titulo-bloques"></div>
+
+                        <div class="panel-actions">
+                            <button class="btn btn-gold btn-lg" type="button" data-ir-paso="2">Continuar con los datos</button>
+                        </div>
+                    </section>
+
+                    <!-- Paso 2: datos del evento -->
+                    <section class="ticket-panel" data-paso="2" aria-labelledby="titulo-paso2" hidden>
+                        <h2 id="titulo-paso2">Datos del evento</h2>
+                        <div class="campo">
+                            <label for="campoAsistentes">Número de asistentes</label>
+                            <input class="form-control" type="number" id="campoAsistentes" min="1" step="1" inputmode="numeric"
+                                   required aria-describedby="ayudaAsistentes">
+                            <p class="field-hint" id="ayudaAsistentes">Capacidad máxima: <span id="capacidadMaxima">—</span> personas.</p>
+                        </div>
+                        <div class="campo">
+                            <label for="campoTipo">Tipo de evento</label>
+                            <select class="form-select" id="campoTipo" required>
+                                <option value="">Selecciona una opción</option>
+                                <option th:each="tipo : ${tiposEvento}" th:value="${tipo.name()}" th:text="${tipo.etiqueta}">Conferencia</option>
+                            </select>
+                        </div>
+                        <div class="campo">
+                            <label for="campoMotivo">Motivo o descripción del evento</label>
+                            <textarea class="form-control" id="campoMotivo" rows="3" maxlength="500" required
+                                      aria-describedby="ayudaMotivo"></textarea>
+                            <p class="field-hint" id="ayudaMotivo">Máximo 500 caracteres. Si elegiste «Otro», describe aquí el evento.</p>
+                        </div>
+                        <div class="campo">
+                            <label for="campoObservaciones">Observaciones adicionales (opcional)</label>
+                            <textarea class="form-control" id="campoObservaciones" rows="2" maxlength="500"></textarea>
+                        </div>
+                        <div class="panel-actions">
+                            <button class="btn btn-outline-navy" type="button" data-ir-paso="1">Regresar</button>
+                            <button class="btn btn-gold btn-lg" type="button" data-ir-paso="3">Revisar solicitud</button>
+                        </div>
+                    </section>
+
+                    <!-- Paso 3: confirmación -->
+                    <section class="ticket-panel" data-paso="3" aria-labelledby="titulo-paso3" hidden>
+                        <h2 id="titulo-paso3">Confirma tu solicitud</h2>
+                        <dl class="confirmacion-datos" id="datosConfirmacion">
+                            <div sec:authorize="hasRole('CLIENTE')"><dt>Cliente</dt><dd th:text="${nombreCliente} + ' (' + ${correoCliente} + ')'">Cliente</dd></div>
+                            <div><dt>Sala</dt><dd data-confirmar="sala">—</dd></div>
+                            <div><dt>Fecha</dt><dd data-confirmar="fecha">—</dd></div>
+                            <div><dt>Horario</dt><dd data-confirmar="horario">—</dd></div>
+                            <div><dt>Duración</dt><dd data-confirmar="duracion">—</dd></div>
+                            <div><dt>Asistentes</dt><dd data-confirmar="asistentes">—</dd></div>
+                            <div><dt>Tipo de evento</dt><dd data-confirmar="tipo">—</dd></div>
+                            <div><dt>Motivo</dt><dd data-confirmar="motivo">—</dd></div>
+                            <div><dt>Total validado por el servidor</dt><dd data-confirmar="total">—</dd></div>
+                            <div><dt>Estado inicial</dt><dd>PENDIENTE de aprobación</dd></div>
+                        </dl>
+
+                        <div sec:authorize="hasRole('CLIENTE')">
+                            <div class="ticket-alert ticket-alert--info">
+                                <p class="mb-1"><strong>Esta solicitud de reserva es parte de un proyecto académico. No se realizará ningún cargo monetario real.</strong></p>
+                                <p class="mb-0">La solicitud quedará pendiente de aprobación por parte del administrador.</p>
+                            </div>
+                            <form th:action="@{/cliente/reservas}" method="post" id="formReserva">
+                                <input type="hidden" name="salaId">
+                                <input type="hidden" name="fechaEvento">
+                                <input type="hidden" name="horaInicio">
+                                <input type="hidden" name="horaFin">
+                                <input type="hidden" name="numeroAsistentes">
+                                <input type="hidden" name="tipoEvento">
+                                <input type="hidden" name="motivoEvento">
+                                <input type="hidden" name="observaciones">
+                                <input type="hidden" name="totalEsperado">
+                                <input type="hidden" name="tokenOperacion" th:value="${tokenOperacion}">
+                                <div class="panel-actions">
+                                    <button class="btn btn-outline-navy" type="button" data-ir-paso="2">Regresar y corregir</button>
+                                    <button class="btn btn-gold btn-lg" type="submit" id="botonConfirmar">Confirmar reserva</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div sec:authorize="isAnonymous()" class="ticket-alert ticket-alert--info">
+                            <p><strong>Debes iniciar sesión para solicitar una reserva.</strong></p>
+                            <p>Guardaremos tu sala, fecha, horario, asistentes y tipo de evento mientras inicias sesión; el motivo deberás escribirlo de nuevo.</p>
+                            <form th:action="@{/reservas/borrador}" method="post" id="formBorrador"
+                                  class="d-flex flex-column flex-sm-row flex-wrap gap-2">
+                                <input type="hidden" name="salaId">
+                                <input type="hidden" name="fechaEvento">
+                                <input type="hidden" name="horaInicio">
+                                <input type="hidden" name="horaFin">
+                                <input type="hidden" name="numeroAsistentes">
+                                <input type="hidden" name="tipoEvento">
+                                <button class="btn btn-gold" type="submit">Iniciar sesión y continuar</button>
+                                <a class="btn btn-outline-navy" th:href="@{/registro}">Crear cuenta</a>
+                                <button class="btn btn-link" type="button" data-ir-paso="2">Regresar</button>
+                            </form>
+                        </div>
+
+                        <div sec:authorize="isAuthenticated() and !hasRole('CLIENTE')" class="ticket-alert ticket-alert--info">
+                            <p class="mb-2"><strong>Solo las cuentas de cliente pueden solicitar reservas.</strong></p>
+                            <button class="btn btn-outline-navy" type="button" data-ir-paso="2">Regresar</button>
+                        </div>
+                    </section>
+                </div>
+
+                <aside class="col-12 col-lg-4" aria-labelledby="titulo-resumen">
+                    <div class="resumen">
+                        <h2 id="titulo-resumen">Resumen de reserva</h2>
+                        <dl class="resumen-datos" aria-live="polite">
+                            <div><dt>Sala</dt><dd id="resumenSala">Sin seleccionar</dd></div>
+                            <div><dt>Fecha</dt><dd id="resumenFecha">Sin seleccionar</dd></div>
+                            <div><dt>Horario</dt><dd id="resumenHorario">Sin seleccionar</dd></div>
+                            <div><dt>Duración</dt><dd id="resumenDuracion">—</dd></div>
+                            <div><dt>Asistentes</dt><dd id="resumenAsistentes">—</dd></div>
+                            <div><dt>Tipo de evento</dt><dd id="resumenTipo">—</dd></div>
+                            <div><dt>Precio por hora</dt><dd id="resumenPrecio">—</dd></div>
+                        </dl>
+                        <div class="resumen-total" aria-live="polite">
+                            <p class="resumen-importe">Total estimado: <strong id="resumenTotal">USD 0.00</strong></p>
+                        </div>
+                        <p class="resumen-nota">Reserva simulada con fines académicos, en dólares (USD). El total definitivo lo calcula el servidor con el precio vigente de la sala.</p>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<script th:src="@{/js/calendario.js}"></script>
+<script th:src="@{/js/reservas.js}"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Revisar compra', '/css/empleado.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Administración del sistema')}"></header>
+<div class="panel-layout">
+    <aside th:replace="~{fragments/admin-sidebar :: menu(${seccion})}"></aside>
+    <main id="contenido-principal" class="panel-main" th:object="${comprobante}">
+        <h1>Compra <span th:text="*{codigo}">GME</span></h1>
+        <div th:replace="~{fragments/empleado :: mensajes}"></div>
+        <section class="panel-card panel-form-ancho">
+            <p><span th:replace="~{fragments/panel :: estado(*{estado.name()})}"></span></p>
+            <dl class="panel-datos">
+                <div><dt>Cliente</dt><dd th:text="*{nombreCliente}">Cliente</dd></div>
+                <div><dt>Fecha de compra (hora del museo)</dt><dd th:text="*{fechaCompra}">Fecha</dd></div>
+                <div><dt>Visita</dt><dd th:text="*{fechaVisita} + ', ' + *{horaVisita}">Fecha</dd></div>
+                <div><dt>Entradas</dt><dd th:text="*{cantidadTotal}">2</dd></div>
+            </dl>
+            <div class="table-responsive mt-3">
+                <table class="table panel-tabla">
+                    <caption>Detalle con precios históricos (no se recalculan)</caption>
+                    <thead><tr><th scope="col">Entrada</th><th scope="col">Cantidad</th><th scope="col">Precio unitario</th><th scope="col">Subtotal</th></tr></thead>
+                    <tbody>
+                        <tr th:each="l : *{lineas}">
+                            <td th:text="${l.tipoEntrada}">Adulto</td>
+                            <td th:text="${l.cantidad}">2</td>
+                            <td th:text="'USD ' + ${#numbers.formatDecimal(l.precioUnitario, 1, 2, 'POINT')}">USD 20.00</td>
+                            <td th:text="'USD ' + ${#numbers.formatDecimal(l.subtotal, 1, 2, 'POINT')}">USD 40.00</td>
+                        </tr>
+                    </tbody>
+                    <tfoot><tr><th scope="row" colspan="3">Total (simulado)</th><td th:text="'USD ' + *{#numbers.formatDecimal(total, 1, 2, 'POINT')}">USD 40.00</td></tr></tfoot>
+                </table>
+            </div>
+            <dl th:replace="~{fragments/admin :: revision(${comprobante})}"></dl>
+        </section>
+
+        <th:block th:if="*{estado.name() == 'PENDIENTE'}">
+            <section th:replace="~{fragments/admin :: decision('/admin/compras', *{codigo}, *{nombreCliente})}"></section>
+        </th:block>
+        <p th:unless="*{estado.name() == 'PENDIENTE'}" class="panel-hint">Esta solicitud ya fue revisada: la decisión es definitiva (solo lectura).</p>
+        <a class="btn btn-outline-navy" th:href="@{/admin/compras}">Volver a compras pendientes</a>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/empleado.js}"></script>
+</body>
+</html>

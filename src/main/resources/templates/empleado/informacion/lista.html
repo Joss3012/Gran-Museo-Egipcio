@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Información del museo', '/css/empleado.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Gestión del museo')}"></header>
+<div class="panel-layout">
+    <aside th:replace="~{fragments/empleado-sidebar :: menu(${seccion})}"></aside>
+    <main id="contenido-principal" class="panel-main">
+        <h1>Información del museo</h1>
+        <p class="panel-lead">Tarjetas de «Información para visitantes» del Home. Son datos demostrativos del proyecto académico:
+            el Home sigue indicando que deben verificarse en los canales oficiales.</p>
+        <div th:replace="~{fragments/empleado :: mensajes}"></div>
+        <section class="panel-card">
+            <div class="table-responsive">
+                <table class="table panel-tabla">
+                    <caption>Tarjetas de información</caption>
+                    <thead>
+                        <tr><th scope="col">Etiqueta</th><th scope="col">Título</th><th scope="col">Descripción</th>
+                            <th scope="col">Estado</th><th scope="col">Acciones</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="i : ${informacion}">
+                            <td th:text="${i.etiqueta}">Horario</td>
+                            <td class="panel-celda-texto" th:text="${i.titulo}">Todos los días</td>
+                            <td class="panel-celda-texto" th:text="${i.descripcion}">9:00 a 18:00</td>
+                            <td><span th:replace="~{fragments/empleado :: activo(${i.activo})}"></span></td>
+                            <td class="panel-acciones">
+                                <a class="btn btn-outline-navy btn-sm" th:href="@{/empleado/informacion/{id}/editar(id=${i.id})}">Editar<span class="visually-hidden" th:text="' ' + ${i.etiqueta}"></span></a>
+                                <form th:replace="~{fragments/empleado :: botonEstado('/empleado/informacion', ${i.id}, ${i.activo}, ${i.etiqueta})}"></form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/empleado.js}"></script>
+</body>
+</html>

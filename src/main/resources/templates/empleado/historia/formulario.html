@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${idRegistro == null} ? 'Nuevo contenido' : 'Editar contenido', '/css/empleado.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Gestión del museo')}"></header>
+<div class="panel-layout">
+    <aside th:replace="~{fragments/empleado-sidebar :: menu(${seccion})}"></aside>
+    <main id="contenido-principal" class="panel-main">
+        <h1 th:text="${idRegistro == null} ? 'Nuevo contenido histórico' : 'Editar contenido histórico'">Contenido</h1>
+        <p class="panel-lead">El texto se muestra tal cual (no se interpreta HTML). Los campos con * son obligatorios.</p>
+
+        <section class="panel-card panel-form-ancho">
+            <form method="post" th:object="${contenido}" novalidate data-formulario
+                  th:action="${idRegistro == null} ? @{/empleado/historia} : @{/empleado/historia/{id}/actualizar(id=${idRegistro})}">
+                <div th:replace="~{fragments/empleado :: erroresGlobales}"></div>
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="seccion">Sección *</label>
+                        <select class="form-select" th:field="*{seccion}">
+                            <option th:each="s : ${secciones}" th:value="${s}" th:text="${s.etiqueta}">Historia</option>
+                        </select>
+                        <p class="panel-hint" th:if="${idRegistro != null}">La sección de un contenido existente no se puede cambiar.</p>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="ordenVisualizacion">Orden dentro de la sección</label>
+                        <input class="form-control" type="number" min="0" max="999" th:field="*{ordenVisualizacion}">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="titulo">Título * <small>(en Indicadores es la cifra, por ejemplo «12»)</small></label>
+                    <input class="form-control" th:field="*{titulo}" maxlength="150" th:classappend="${#fields.hasErrors('titulo')} ? ' is-invalid'">
+                    <p class="panel-error" th:if="${#fields.hasErrors('titulo')}" th:errors="*{titulo}">Error</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="subtitulo">Subtítulo (opcional; en Indicadores es el texto bajo la cifra)</label>
+                    <input class="form-control" th:field="*{subtitulo}" maxlength="150">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="descripcion">Descripción *</label>
+                    <textarea class="form-control" th:field="*{descripcion}" rows="5" maxlength="2000" th:classappend="${#fields.hasErrors('descripcion')} ? ' is-invalid'"></textarea>
+                    <p class="panel-error" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}">Error</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="icono">Icono (solo para la sección Legado)</label>
+                    <select class="form-select" th:field="*{icono}">
+                        <option value="">Sin icono</option>
+                        <option th:each="i : ${iconosLegado}" th:value="${i}" th:text="${i}">preservacion</option>
+                    </select>
+                </div>
+                <div th:replace="~{fragments/empleado :: selectorImagen('rutaImagen', 'Imagen (opcional; obligatoria en «Imagen de la barca solar»)', false)}"></div>
+                <div class="mb-3">
+                    <label class="form-label" for="textoAlternativo">Texto alternativo (obligatorio si eliges imagen)</label>
+                    <input class="form-control" th:field="*{textoAlternativo}" maxlength="255">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="fuente">Fuente</label>
+                    <input class="form-control" th:field="*{fuente}" maxlength="255">
+                </div>
+                <div th:replace="~{fragments/empleado :: botonesFormulario('/empleado/historia')}"></div>
+            </form>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/empleado.js}"></script>
+</body>
+</html>

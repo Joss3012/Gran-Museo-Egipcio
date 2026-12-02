@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Mis reservas', '/css/cliente.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Portal del visitante')}"></header>
+
+<div class="panel-layout">
+    <aside th:replace="~{fragments/cliente-sidebar :: menu(${seccion})}"></aside>
+
+    <main id="contenido-principal" class="panel-main">
+        <h1>Mis reservas</h1>
+        <p class="panel-lead">Historial de tus solicitudes de reserva. Las fechas del filtro corresponden a la <strong>fecha de solicitud</strong>, no a la del evento.</p>
+
+        <section class="panel-card">
+            <h2 class="visually-hidden">Filtros</h2>
+            <form th:replace="~{fragments/panel :: filtros('/cliente/reservas', 'Fecha de solicitud')}"></form>
+            <p class="panel-error mt-3" role="alert" th:if="${errorFiltro}" th:text="${errorFiltro}">Error</p>
+        </section>
+
+        <section class="panel-card" th:if="${pagina != null}">
+            <div class="table-responsive" th:unless="${pagina.isEmpty()}">
+                <table class="table panel-tabla">
+                    <caption th:text="${pagina.totalElements} + ' solicitud(es) encontrada(s)'">0 solicitudes</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Código</th>
+                            <th scope="col">Sala</th>
+                            <th scope="col">Fecha de solicitud</th>
+                            <th scope="col">Fecha del evento</th>
+                            <th scope="col">Inicio</th>
+                            <th scope="col">Fin</th>
+                            <th scope="col">Asistentes</th>
+                            <th scope="col">Total</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r : ${pagina.content}">
+                            <td th:text="${r.codigo}">GME-RES</td>
+                            <td th:text="${r.sala}">Sala</td>
+                            <td th:text="${r.fechaSolicitud}">01/01/2026</td>
+                            <td th:text="${r.fechaEvento}">02/01/2026</td>
+                            <td th:text="${r.horaInicio}">10:00</td>
+                            <td th:text="${r.horaFin}">12:00</td>
+                            <td th:text="${r.numeroAsistentes}">20</td>
+                            <td th:text="'USD ' + ${#numbers.formatDecimal(r.total, 1, 2, 'POINT')}">USD 0.00</td>
+                            <td><span th:replace="~{fragments/panel :: estado(${r.estado.name()})}"></span></td>
+                            <td><a class="btn btn-outline-navy btn-sm" th:href="@{/cliente/reservas/{c}(c=${r.codigo})}">Ver comprobante</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav th:replace="~{fragments/panel :: paginacion(${pagina}, '/cliente/reservas')}"></nav>
+
+            <div class="panel-vacio" th:if="${pagina.isEmpty()}">
+                <p>No se encontraron solicitudes. Si aplicaste filtros, prueba a limpiarlos.</p>
+                <a class="btn btn-gold btn-sm" th:href="@{/reservas}">Reservar una sala</a>
+                <a class="btn btn-outline-navy btn-sm" th:href="@{/cliente/reservas}">Limpiar filtros</a>
+            </div>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

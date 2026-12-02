@@ -1,0 +1,10 @@
+# mvn clean verify, 01/12/2026 (Java 17, Maven 3.10.2, Spring Boot 3.5.16)
+# Primera ejecución (diagnóstico inicial, antes de las correcciones):
+Tests run: 105, Failures: 0, Errors: 0, Skipped: 0
+Building war: target/gran-museo-egipcio.war
+BUILD SUCCESS
+# La ejecución final (después de las correcciones) se registra en informe-pruebas.md.
+# Ejecución final, después de las correcciones de la Fase 11 (2 pruebas nuevas):
+Tests run: 107, Failures: 0, Errors: 0, Skipped: 0
+Building war: target/gran-museo-egipcio.war (64 259 628 bytes)
+BUILD SUCCESS

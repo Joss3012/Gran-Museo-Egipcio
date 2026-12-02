@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Bitácora del sistema', '/css/empleado.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Administración del sistema')}"></header>
+<div class="panel-layout">
+    <aside th:replace="~{fragments/admin-sidebar :: menu(${seccion})}"></aside>
+    <main id="contenido-principal" class="panel-main">
+        <nav aria-label="Ruta de navegación">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a th:href="@{/admin}">Administración</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Bitácora</li>
+            </ol>
+        </nav>
+        <h1>Bitácora del sistema</h1>
+        <p class="panel-lead">Consulta el registro centralizado de acciones e interacciones realizadas en el Gran Museo Egipcio.
+            Fechas mostradas en la zona horaria <strong th:text="${zona}">America/Guayaquil</strong>.</p>
+        <p class="panel-hint">Los registros de auditoría son de <strong>solo lectura</strong>: desde la aplicación no se pueden crear, editar ni eliminar.</p>
+        <div th:replace="~{fragments/empleado :: mensajes}"></div>
+
+        <!-- Indicadores globales (no dependen de los filtros). -->
+        <section class="panel-stats" aria-label="Indicadores globales de auditoría">
+            <div class="panel-stat" th:each="dato : ${indicadores}">
+                <p class="panel-stat-num" th:text="${dato.value}">0</p>
+                <p th:text="${dato.key}">Indicador</p>
+            </div>
+        </section>
+
+        <section class="panel-card" aria-labelledby="titulo-filtros">
+            <h2 id="titulo-filtros">Filtros de auditoría</h2>
+            <form class="panel-filtros-grid" method="get" th:action="@{/admin/bitacora}" th:object="${filtro}" data-filtros-bitacora>
+                <div><label class="form-label" for="desde">Fecha inicial</label>
+                    <input class="form-control" type="date" id="desde" name="desde" th:value="*{desde}"></div>
+                <div><label class="form-label" for="hasta">Fecha final</label>
+                    <input class="form-control" type="date" id="hasta" name="hasta" th:value="*{hasta}"></div>
+                <div><label class="form-label" for="usuario">Usuario (nombre o correo)</label>
+                    <input class="form-control" id="usuario" name="usuario" maxlength="100" th:value="*{usuario}"></div>
+                <div><label class="form-label" for="rol">Rol en el momento del evento</label>
+                    <select class="form-select" id="rol" name="rol">
+                        <option value="">Todos</option>
+                        <option th:each="r : ${ {'CLIENTE','EMPLEADO','ADMINISTRADOR','ANONIMO','NO_REGISTRADO'} }" th:value="${r}"
+                                th:text="${r == 'NO_REGISTRADO'} ? 'No registrado (eventos antiguos)' : (${r == 'ANONIMO'} ? 'Anónimo' : ${r})"
+                                th:selected="*{rol == '__${r}__'}">CLIENTE</option>
+                    </select></div>
+                <div><label class="form-label" for="modulo">Módulo</label>
+                    <select class="form-select" id="modulo" name="modulo">
+                        <option value="">Todos</option>
+                        <option th:each="m : ${modulos}" th:value="${m}" th:text="${m.etiqueta}" th:selected="*{modulo == '__${m}__'}">Compras</option>
+                    </select></div>
+                <div><label class="form-label" for="accion">Acción</label>
+                    <select class="form-select" id="accion" name="accion">
+                        <option value="">Todas</option>
+                        <option th:each="a : ${acciones}" th:value="${a}" th:text="${a}" th:selected="*{accion == '__${a}__'}">LOGIN_EXITOSO</option>
+                    </select></div>
+                <div><label class="form-label" for="resultado">Resultado</label>
+                    <select class="form-select" id="resultado" name="resultado">
+                        <option value="">Todos</option>
+                        <option th:each="r : ${resultados}" th:value="${r}" th:text="${r.etiqueta}" th:selected="*{resultado == '__${r}__'}">Exitoso</option>
+                    </select></div>
+                <div><label class="form-label" for="ip">Dirección IP</label>
+                    <input class="form-control" id="ip" name="ip" maxlength="45" th:value="*{ip}" placeholder="127.0.0.1 o 0:0:0:0:0:0:0:1 (local)"></div>
+                <div><label class="form-label" for="tamanio">Por página</label>
+                    <select class="form-select" id="tamanio" name="tamanio">
+                        <option th:each="t : ${ {20, 50, 100} }" th:value="${t}" th:text="${t}" th:selected="*{tamanio == __${t}__}">20</option>
+                    </select></div>
+                <div class="panel-filtros-botones panel-filtros-ancho">
+                    <button class="btn btn-gold" type="submit">Buscar eventos</button>
+                    <a class="btn btn-outline-navy" th:href="@{/admin/bitacora}">Limpiar filtros</a>
+                    <span class="panel-rangos" aria-label="Rangos rápidos">
+                        <button class="btn btn-sm btn-link" type="button" data-rango="0">Hoy</button>
+                        <button class="btn btn-sm btn-link" type="button" data-rango="6">Últimos 7 días</button>
+                        <button class="btn btn-sm btn-link" type="button" data-rango="29">Últimos 30 días</button>
+                    </span>
+                </div>
+            </form>
+            <p class="panel-error mt-3" role="alert" th:if="${errorFiltro}" th:text="${errorFiltro}">Error</p>
+        </section>
+
+        <section class="panel-card" th:if="${pagina != null}" aria-labelledby="titulo-eventos">
+            <div class="panel-titulo">
+                <h2 id="titulo-eventos" th:text="${pagina.totalElements} + ' evento(s) encontrado(s) con los filtros'">0 eventos</h2>
+                <!-- Exportación por POST (con CSRF) de los mismos filtros. -->
+                <form method="post" th:action="@{/admin/bitacora/exportar}" th:if="${!pagina.isEmpty()}"
+                      th:attr="data-confirmar='¿Exportar ' + ${pagina.totalElements} + ' evento(s) a CSV? La exportación quedará registrada en la bitácora.'">
+                    <input type="hidden" name="desde" th:value="${filtro.desde}">
+                    <input type="hidden" name="hasta" th:value="${filtro.hasta}">
+                    <input type="hidden" name="usuario" th:value="${filtro.usuario}">
+                    <input type="hidden" name="rol" th:value="${filtro.rol}">
+                    <input type="hidden" name="modulo" th:value="${filtro.modulo}">
+                    <input type="hidden" name="accion" th:value="${filtro.accion}">
+                    <input type="hidden" name="resultado" th:value="${filtro.resultado}">
+                    <input type="hidden" name="ip" th:value="${filtro.ip}">
+                    <button class="btn btn-outline-navy" type="submit">Exportar resultados (CSV)</button>
+                    <small class="d-block panel-hint" th:text="'Máximo ' + ${limiteExportacion} + ' eventos por archivo.'">Máximo 5000</small>
+                </form>
+            </div>
+            <div class="table-responsive" th:unless="${pagina.isEmpty()}">
+                <table class="table panel-tabla">
+                    <caption th:text="'Página ' + ${pagina.number + 1} + ' de ' + ${pagina.totalPages} + ', del evento más reciente al más antiguo'">Eventos</caption>
+                    <thead>
+                        <tr><th scope="col">ID</th><th scope="col">Fecha y hora</th><th scope="col">Responsable</th><th scope="col">Rol</th>
+                            <th scope="col">Módulo</th><th scope="col">Acción</th><th scope="col">IP</th><th scope="col">Resultado</th><th scope="col">Detalle</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="e : ${pagina.content}">
+                            <td th:text="${e.id}">1</td>
+                            <td th:text="${e.fecha}">01/12/2026 12:00:00</td>
+                            <td><span th:text="${e.responsable}">Nombre</span><small class="d-block" th:text="${e.correo}">correo</small></td>
+                            <td th:text="${e.rol}">CLIENTE</td>
+                            <td th:text="${e.modulo}">Compras</td>
+                            <td th:text="${e.accion}">COMPRA_TICKET_REGISTRADA</td>
+                            <td th:text="${e.ip}">127.0.0.1</td>
+                            <td><span th:replace="~{fragments/admin :: resultado(${e.resultado})}"></span></td>
+                            <td><a class="btn btn-outline-navy btn-sm" th:href="@{/admin/bitacora/{id}(id=${e.id})}">Ver detalle<span class="visually-hidden" th:text="' del evento ' + ${e.id}"></span></a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav class="panel-paginacion" aria-label="Paginación" th:if="${pagina.totalPages > 1}">
+                <a class="btn btn-outline-navy btn-sm" th:if="${pagina.hasPrevious()}"
+                   th:href="@{/admin/bitacora(desde=${filtro.desde},hasta=${filtro.hasta},usuario=${filtro.usuario},rol=${filtro.rol},modulo=${filtro.modulo},accion=${filtro.accion},resultado=${filtro.resultado},ip=${filtro.ip},tamanio=${filtro.tamanio},pagina=${pagina.number - 1})}">‹ Anterior</a>
+                <span th:text="'Página ' + ${pagina.number + 1} + ' de ' + ${pagina.totalPages}">Página 1</span>
+                <a class="btn btn-outline-navy btn-sm" th:if="${pagina.hasNext()}"
+                   th:href="@{/admin/bitacora(desde=${filtro.desde},hasta=${filtro.hasta},usuario=${filtro.usuario},rol=${filtro.rol},modulo=${filtro.modulo},accion=${filtro.accion},resultado=${filtro.resultado},ip=${filtro.ip},tamanio=${filtro.tamanio},pagina=${pagina.number + 1})}">Siguiente ›</a>
+            </nav>
+            <p class="panel-vacio" th:if="${pagina.isEmpty()}">No se encontraron eventos con los filtros seleccionados.</p>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/empleado.js}"></script>
+<script th:src="@{/js/bitacora.js}"></script>
+</body>
+</html>

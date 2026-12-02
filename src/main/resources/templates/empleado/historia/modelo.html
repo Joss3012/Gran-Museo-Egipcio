@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Editar modelo 3D', '/css/empleado.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Gestión del museo')}"></header>
+<div class="panel-layout">
+    <aside th:replace="~{fragments/empleado-sidebar :: menu(${seccion})}"></aside>
+    <main id="contenido-principal" class="panel-main">
+        <h1>Editar modelo 3D</h1>
+        <p class="panel-lead">Datos del modelo que se muestra en Historia. Solo se pueden elegir archivos GLB/glTF que ya existen en el proyecto (máximo académico: 5 MB).</p>
+
+        <section class="panel-card panel-form-ancho">
+            <form method="post" th:object="${modelo}" novalidate data-formulario
+                  th:action="@{/empleado/modelos/{id}/actualizar(id=${idRegistro})}">
+                <div th:replace="~{fragments/empleado :: erroresGlobales}"></div>
+                <div class="mb-3">
+                    <label class="form-label" for="nombre">Nombre *</label>
+                    <input class="form-control" th:field="*{nombre}" maxlength="150" th:classappend="${#fields.hasErrors('nombre')} ? ' is-invalid'">
+                    <p class="panel-error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">Error</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="descripcion">Descripción *</label>
+                    <textarea class="form-control" th:field="*{descripcion}" rows="4" maxlength="1000" th:classappend="${#fields.hasErrors('descripcion')} ? ' is-invalid'"></textarea>
+                    <p class="panel-error" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}">Error</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="rutaModelo">Archivo del modelo *</label>
+                    <select class="form-select" th:field="*{rutaModelo}">
+                        <option th:each="ruta : ${modelos3d}" th:value="${ruta}" th:text="${ruta}">/models/x.glb</option>
+                    </select>
+                </div>
+                <div th:replace="~{fragments/empleado :: selectorImagen('rutaImagenPrevia', 'Imagen previa', true)}"></div>
+                <div class="mb-3">
+                    <label class="form-label" for="textoAlternativo">Texto alternativo *</label>
+                    <input class="form-control" th:field="*{textoAlternativo}" maxlength="255" th:classappend="${#fields.hasErrors('textoAlternativo')} ? ' is-invalid'">
+                    <p class="panel-error" th:if="${#fields.hasErrors('textoAlternativo')}" th:errors="*{textoAlternativo}">Error</p>
+                </div>
+                <fieldset class="row g-3">
+                    <legend class="h6">Créditos</legend>
+                    <div class="col-12 col-md-4"><label class="form-label" for="autor">Autor</label><input class="form-control" th:field="*{autor}" maxlength="255"></div>
+                    <div class="col-12 col-md-4"><label class="form-label" for="fuente">Fuente</label><input class="form-control" th:field="*{fuente}" maxlength="255"></div>
+                    <div class="col-12 col-md-4"><label class="form-label" for="licencia">Licencia</label><input class="form-control" th:field="*{licencia}" maxlength="150"></div>
+                </fieldset>
+                <div th:replace="~{fragments/empleado :: botonesFormulario('/empleado/historia')}"></div>
+            </form>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/empleado.js}"></script>
+</body>
+</html>

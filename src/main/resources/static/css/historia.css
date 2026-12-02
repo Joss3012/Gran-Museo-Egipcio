@@ -1,0 +1,411 @@
+/* ---------- Sección principal: Nuestra historia ---------- */
+.history-hero {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(2.5rem, 6vw, 5rem) 0 clamp(3rem, 7vw, 5.5rem);
+    color: var(--sand-100);
+    background: linear-gradient(135deg, var(--navy-950), var(--navy-800));
+}
+
+.history-hero-pattern {
+    position: absolute;
+    inset: 0;
+    opacity: 0.08;
+    background-image: repeating-linear-gradient(45deg, transparent 0 38px, var(--sand-100) 38px 39px);
+}
+
+.history-hero :focus-visible,
+.history-cta :focus-visible {
+    outline-color: var(--gold-500);
+}
+
+.history-hero .eyebrow {
+    color: var(--gold-500);
+}
+
+.history-hero h1 {
+    margin: 0;
+    color: var(--ivory);
+    font-size: clamp(2.1rem, 6vw, 3.9rem);
+    line-height: 1.06;
+}
+
+.history-lead {
+    margin: 1.2rem 0 0;
+    font-size: clamp(1rem, 2.2vw, 1.18rem);
+}
+
+.history-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin: 0 0 2rem;
+    padding: 0;
+    font-size: 0.86rem;
+    list-style: none;
+}
+
+.history-breadcrumb li + li::before {
+    margin-right: 0.55rem;
+    color: var(--gold-500);
+    content: "/";
+}
+
+.history-breadcrumb a {
+    color: var(--sand-100);
+}
+
+.history-breadcrumb a:hover {
+    color: var(--ivory);
+}
+
+.history-topics {
+    display: grid;
+    gap: 1.2rem;
+    margin-top: 1.8rem;
+}
+
+.history-topic {
+    padding-left: 1rem;
+    border-left: 2px solid var(--gold-500);
+}
+
+.history-topic h2 {
+    margin: 0 0 0.35rem;
+    color: var(--ivory);
+    font-size: 1.1rem;
+}
+
+.history-topic p {
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.history-stats {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.history-stat {
+    display: grid;
+    padding: 1.1rem 1.2rem;
+    border: 1px solid var(--line-dark);
+    border-top: 3px solid var(--gold-500);
+}
+
+.history-stat-value {
+    color: var(--gold-500);
+    font-family: var(--font-display);
+    font-size: clamp(1.7rem, 4vw, 2.2rem);
+    line-height: 1.1;
+}
+
+.history-stat-label {
+    color: var(--ivory);
+    font-weight: 700;
+}
+
+.history-stat-detail {
+    font-size: 0.85rem;
+}
+
+.history-source {
+    margin: 0.8rem 0 0;
+    font-size: 0.78rem;
+    opacity: 0.85;
+}
+
+/* ---------- Visor 3D ---------- */
+.viewer-card {
+    margin: 0;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--line-dark);
+}
+
+.viewer-stage {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 40%, var(--sand-100), #d9cda5);
+}
+
+.viewer-model {
+    display: block;
+    width: 100%;
+    height: 100%;
+    --poster-color: transparent;
+}
+
+.viewer-model:focus-visible {
+    outline: 3px solid var(--gold-500);
+    outline-offset: -3px;
+}
+
+.viewer-poster,
+.viewer-poster img,
+.viewer-fallback img {
+    width: 100%;
+    height: 100%;
+}
+
+.viewer-poster img,
+.viewer-fallback img {
+    display: block;
+    object-fit: cover;
+}
+
+.viewer-overlay {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    justify-content: center;
+    padding: 1.2rem;
+    background: linear-gradient(transparent, rgba(13, 23, 46, 0.7));
+}
+
+.viewer-overlay .btn {
+    min-height: 48px;
+}
+
+.viewer-progress {
+    position: absolute;
+    inset: auto 0 0;
+    height: 6px;
+    background: rgba(13, 23, 46, 0.3);
+}
+
+.viewer-progress-bar {
+    width: 0;
+    height: 100%;
+    background: var(--gold-500);
+    transition: width 120ms linear;
+}
+
+.viewer-fallback {
+    position: absolute;
+    inset: 0;
+}
+
+.viewer-fallback-message {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 1.2rem;
+    color: var(--ivory);
+    background: rgba(13, 23, 46, 0.9);
+}
+
+.viewer-fallback-message p {
+    margin: 0 0 0.5rem;
+}
+
+.viewer-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+}
+
+.viewer-control {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding: 0.5rem 0.9rem;
+    color: var(--ivory);
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 2px;
+    font-weight: 700;
+    transition: background-color 160ms ease, color 160ms ease;
+}
+
+.viewer-control:hover:not(:disabled) {
+    color: var(--navy-950);
+    background: var(--gold-500);
+    border-color: var(--gold-500);
+}
+
+.viewer-control:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.viewer-status {
+    min-height: 1.5em;
+    margin: 0.7rem 0 0;
+    font-size: 0.88rem;
+}
+
+.viewer-caption {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line-dark);
+}
+
+.viewer-caption h2 {
+    margin: 0 0 0.4rem;
+    color: var(--ivory);
+    font-size: 1.05rem;
+}
+
+.viewer-caption p,
+.viewer-help {
+    font-size: 0.88rem;
+}
+
+.viewer-help {
+    margin: 0.6rem 0;
+    padding-left: 1.1rem;
+}
+
+.viewer-credits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1rem;
+    margin: 0;
+    opacity: 0.85;
+}
+
+/* ---------- El susurro de la barca de Keops ---------- */
+.khufu-section {
+    padding: clamp(3.5rem, 8vw, 6.5rem) 0;
+    background: var(--sand-100);
+}
+
+.khufu-title {
+    position: relative;
+    margin: 0 0 2.6rem;
+    padding-bottom: 1rem;
+    font-size: clamp(1.8rem, 4.5vw, 2.8rem);
+}
+
+.khufu-title::after {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 5rem;
+    height: 3px;
+    background: var(--gold-500);
+    content: "";
+}
+
+.khufu-figure {
+    margin: 0;
+}
+
+.khufu-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border: 1px solid rgba(197, 160, 40, 0.45);
+}
+
+.khufu-figure figcaption,
+.khufu-source {
+    margin-top: 0.6rem;
+    color: var(--ink-700);
+    font-size: 0.8rem;
+}
+
+.khufu-content {
+    display: grid;
+    gap: 1.3rem;
+}
+
+.khufu-item h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.12rem;
+}
+
+.khufu-item p {
+    margin: 0;
+    color: var(--ink-700);
+}
+
+/* ---------- El museo y su legado ---------- */
+.legacy-section {
+    padding: clamp(3.5rem, 8vw, 6rem) 0;
+    background: var(--ivory);
+}
+
+.legacy-section h2 {
+    margin-bottom: 2rem;
+    font-size: clamp(1.8rem, 4.5vw, 2.6rem);
+}
+
+.legacy-card {
+    padding: 1.7rem;
+    background: #fbfaf6;
+    border-top: 3px solid var(--navy-800);
+}
+
+.legacy-icon {
+    display: grid;
+    width: 3.35rem;
+    height: 3.35rem;
+    margin-bottom: 1.3rem;
+    place-items: center;
+    color: var(--navy-950);
+    background: var(--sand-100);
+    border: 1px solid rgba(197, 160, 40, 0.45);
+    font-size: 1.35rem;
+}
+
+.legacy-icon--preservacion::before { content: "◈"; }
+.legacy-icon--difusion::before { content: "✦"; }
+.legacy-icon--educacion::before { content: "▤"; }
+
+.legacy-card h3 {
+    margin-bottom: 0.6rem;
+    font-family: var(--font-body);
+    font-size: 1.02rem;
+    font-weight: 800;
+}
+
+.legacy-card p {
+    margin: 0;
+    color: var(--ink-700);
+    font-size: 0.9rem;
+}
+
+/* ---------- Llamado a la acción ---------- */
+.history-cta {
+    padding: 4rem 0;
+    color: rgba(255, 255, 255, 0.82);
+    background: var(--navy-800);
+}
+
+.history-cta h2 {
+    color: var(--ivory);
+    font-size: clamp(1.7rem, 4vw, 2.4rem);
+}
+
+.history-cta p {
+    margin: 0;
+}
+
+/* ---------- Tablet y escritorio ---------- */
+@media (min-width: 576px) {
+    .history-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 992px) {
+    .viewer-card {
+        position: sticky;
+        top: 1.5rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .viewer-progress-bar,
+    .viewer-control {
+        transition: none;
+    }
+}

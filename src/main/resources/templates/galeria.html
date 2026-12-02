@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Galería', '/css/galeria.css')}"></head>
+<body>
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/navbar :: navbar(${paginaActiva})}"></header>
+
+<main id="contenido-principal">
+    <section class="gallery-hero" aria-labelledby="titulo-galeria">
+        <div class="gallery-hero-pattern" aria-hidden="true"></div>
+        <div class="container position-relative">
+            <nav aria-label="Migas de pan">
+                <ol class="gallery-breadcrumb">
+                    <li><a th:href="@{/}">Inicio</a></li>
+                    <li aria-current="page">Galería</li>
+                </ol>
+            </nav>
+            <p class="eyebrow">Explora nuestro patrimonio</p>
+            <h1 id="titulo-galeria">Galería de imágenes</h1>
+            <p class="gallery-hero-lead">Descubre los tesoros, monumentos y maravillas que cuentan la historia del antiguo Egipto</p>
+        </div>
+    </section>
+
+    <section class="gallery-content" aria-labelledby="titulo-coleccion-galeria">
+        <div class="container">
+            <h2 id="titulo-coleccion-galeria" class="visually-hidden">Colección visual del museo</h2>
+
+            <div class="gallery-toolbar">
+                <div class="gallery-filters" role="group" aria-label="Filtrar imágenes por categoría">
+                    <button class="gallery-filter is-active" type="button" data-categoria="todas"
+                            aria-pressed="true">
+                        <span class="filter-marker" aria-hidden="true">✓</span>
+                        Todas
+                    </button>
+                    <button class="gallery-filter" type="button" aria-pressed="false"
+                            th:each="categoria : ${categorias}"
+                            th:attr="data-categoria=${categoria.slug}">
+                        <span class="filter-marker" aria-hidden="true" hidden>✓</span>
+                        <span th:text="${categoria.etiqueta}">Categoría</span>
+                    </button>
+                </div>
+
+                <p id="contadorGaleria" class="gallery-counter" aria-live="polite" aria-atomic="true"
+                   th:text="${'Mostrando ' + totalImagenes + ' imágenes'}">Mostrando 12 imágenes</p>
+            </div>
+
+            <noscript>
+                <p class="gallery-noscript">Las imágenes permanecen disponibles. Activa JavaScript para usar los filtros y el visor ampliado.</p>
+            </noscript>
+
+            <div id="galeriaGrid" class="gallery-grid">
+                <button class="gallery-card" type="button"
+                        th:each="imagen : ${imagenes}"
+                        th:attr="data-categoria=${imagen.categoria.slug},
+                                 data-titulo=${imagen.titulo},
+                                 data-descripcion=${imagen.descripcion},
+                                 data-imagen=@{${imagen.rutaImagen}},
+                                 data-alt=${imagen.textoAlternativo},
+                                 data-autor=${imagen.autor},
+                                 data-fuente=${imagen.fuente},
+                                 data-licencia=${imagen.licencia},
+                                 aria-label=${imagen.categoria.etiqueta + ' ' + imagen.titulo + ', ampliar imagen'}">
+                    <span class="gallery-card-media">
+                        <img th:src="@{${imagen.rutaImagen}}"
+                             th:alt="${imagen.textoAlternativo}"
+                             width="800" height="560" loading="lazy">
+                        <span class="gallery-expand" aria-hidden="true">↗</span>
+                    </span>
+                    <span class="gallery-card-copy">
+                        <span class="gallery-card-category" th:text="${imagen.categoria.etiqueta}">Categoría</span>
+                        <span class="gallery-card-title" th:text="${imagen.titulo}">Título</span>
+                    </span>
+                </button>
+            </div>
+
+            <div id="estadoVacioGaleria" class="gallery-empty" role="status" hidden>
+                <span class="gallery-empty-symbol" aria-hidden="true">◇</span>
+                <p>No hay imágenes disponibles en esta categoría</p>
+                <button id="verTodasGaleria" class="btn btn-gold" type="button">Ver todas las imágenes</button>
+            </div>
+        </div>
+    </section>
+
+    <div class="modal fade gallery-lightbox" id="modalGaleria" tabindex="-1"
+         aria-labelledby="tituloModalGaleria" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-xl">
+            <div class="modal-content gallery-modal-content">
+                <div class="modal-header gallery-modal-header">
+                    <p class="gallery-modal-label">Visor de la colección</p>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                            aria-label="Cerrar visor"></button>
+                </div>
+                <div class="modal-body gallery-modal-body">
+                    <div class="gallery-modal-visual">
+                        <img id="imagenModalGaleria" class="gallery-modal-image" alt="" width="1200" height="800">
+                    </div>
+                    <div class="gallery-modal-copy">
+                        <p id="categoriaModalGaleria" class="gallery-modal-category">Categoría</p>
+                        <h2 id="tituloModalGaleria">Título de la imagen</h2>
+                        <p id="descripcionModalGaleria" class="gallery-modal-description">Descripción</p>
+
+                        <dl id="creditosModalGaleria" class="gallery-credits" hidden>
+                            <div id="filaAutorGaleria" hidden>
+                                <dt>Autor</dt>
+                                <dd id="autorModalGaleria"></dd>
+                            </div>
+                            <div id="filaFuenteGaleria" hidden>
+                                <dt>Fuente</dt>
+                                <dd id="fuenteModalGaleria"></dd>
+                            </div>
+                            <div id="filaLicenciaGaleria" hidden>
+                                <dt>Licencia</dt>
+                                <dd id="licenciaModalGaleria"></dd>
+                            </div>
+                        </dl>
+
+                        <div class="gallery-modal-navigation">
+                            <button id="anteriorGaleria" class="gallery-nav-button" type="button">
+                                <span aria-hidden="true">←</span> Anterior
+                            </button>
+                            <p id="posicionGaleria" aria-live="polite">1 de 12</p>
+                            <button id="siguienteGaleria" class="gallery-nav-button" type="button">
+                                Siguiente <span aria-hidden="true">→</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<script th:src="@{/js/galeria.js}"></script>
+</body>
+</html>

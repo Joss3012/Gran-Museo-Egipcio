@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Mi perfil', '/css/cliente.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Portal del visitante')}"></header>
+
+<div class="panel-layout">
+    <aside th:replace="~{fragments/cliente-sidebar :: menu(${seccion})}"></aside>
+
+    <main id="contenido-principal" class="panel-main">
+        <h1>Mi perfil</h1>
+        <p class="panel-lead">Información de tu cuenta (solo lectura).</p>
+
+        <section class="panel-card panel-perfil" th:object="${cuenta}" aria-label="Datos de la cuenta">
+            <div class="panel-avatar" aria-hidden="true" th:text="*{iniciales()}">AB</div>
+            <dl class="panel-datos">
+                <div><dt>Nombres</dt><dd th:text="*{nombres}">Nombres</dd></div>
+                <div><dt>Apellidos</dt><dd th:text="*{apellidos}">Apellidos</dd></div>
+                <div><dt>Correo electrónico</dt><dd th:text="*{correo}">correo@ejemplo.com</dd></div>
+                <div><dt>Rol</dt><dd th:text="*{rol}">CLIENTE</dd></div>
+                <div><dt>Fecha de registro</dt><dd th:text="*{fechaRegistro}">1 de enero de 2026</dd></div>
+                <div><dt>Estado de la cuenta</dt><dd th:text="*{estadoCuenta}">Activa</dd></div>
+            </dl>
+        </section>
+        <a class="btn btn-gold" th:href="@{/cliente/seguridad}">Cambiar contraseña</a>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

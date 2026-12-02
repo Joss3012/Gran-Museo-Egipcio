@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Mensajes de éxito o error que llegan tras un redirect (flash). -->
+<div th:fragment="mensajes">
+    <p class="panel-alerta panel-alerta--ok" role="status" th:if="${exito}" th:text="${exito}">Guardado.</p>
+    <p class="panel-alerta panel-alerta--error" role="alert" th:if="${error}" th:text="${error}">Error.</p>
+</div>
+
+<!-- Estado activo/inactivo con icono y texto (no solo color). -->
+<span th:fragment="activo(valor)" class="estado" th:classappend="${valor} ? 'estado--aprobada' : 'estado--inactivo'">
+    <span aria-hidden="true" th:text="${valor} ? '●' : '○'">●</span>
+    <span th:text="${valor} ? 'Activo' : 'Inactivo'">Activo</span>
+</span>
+
+<!-- Botón Activar/Desactivar (POST con CSRF). data-confirmar pide confirmación en empleado.js. -->
+<form th:fragment="botonEstado(ruta, id, activo, nombre)" class="d-inline" method="post"
+      th:action="@{${ruta} + '/' + ${id} + (${activo} ? '/desactivar' : '/activar')}"
+      th:attr="data-confirmar=${activo} ? ('¿Desactivar «' + ${nombre} + '»? Dejará de mostrarse en el sitio público, pero no se borrará y podrás reactivarlo.') : null">
+    <button type="submit" class="btn btn-sm" th:classappend="${activo} ? 'btn-outline-danger' : 'btn-outline-success'">
+        <span th:text="${activo} ? 'Desactivar' : 'Reactivar'">Desactivar</span><span class="visually-hidden" th:text="' ' + ${nombre}"></span>
+    </button>
+</form>
+
+<!-- Errores generales de un formulario (reglas del negocio). Requiere th:object en el form. -->
+<div th:fragment="erroresGlobales" th:if="${#fields.hasGlobalErrors()}" class="panel-alerta panel-alerta--error" role="alert">
+    <p class="mb-0" th:each="e : ${#fields.globalErrors()}" th:text="${e}">Error</p>
+</div>
+
+<!-- Selector de imagen del catálogo local con vista previa. -->
+<div th:fragment="selectorImagen(campo, etiqueta, obligatorio)" class="mb-3">
+    <label class="form-label" th:for="${campo}" th:text="${etiqueta} + (${obligatorio} ? ' *' : '')">Imagen</label>
+    <select class="form-select" th:field="*{__${campo}__}" data-vista-previa
+            th:classappend="${#fields.hasErrors(campo)} ? ' is-invalid'">
+        <option value="" th:text="${obligatorio} ? 'Selecciona una imagen' : 'Sin imagen'">Selecciona</option>
+        <option th:each="ruta : ${imagenes}" th:value="${ruta}" th:text="${ruta}">/img/x.svg</option>
+    </select>
+    <p class="panel-hint">Imágenes disponibles en el proyecto (no se suben archivos nuevos).</p>
+    <p class="panel-error" th:if="${#fields.hasErrors(campo)}" th:errors="*{__${campo}__}">Error</p>
+    <img class="panel-vista-previa" alt="Vista previa de la imagen seleccionada" th:src="*{__${campo}__} != null ? @{*{__${campo}__}} : null"
+         th:classappend="*{__${campo}__} == null ? 'd-none'" width="200" height="140">
+</div>
+
+<!-- Botones al pie de los formularios. -->
+<div th:fragment="botonesFormulario(cancelar)" class="d-flex flex-wrap gap-2 mt-3">
+    <button class="btn btn-gold" type="submit">Guardar</button>
+    <a class="btn btn-outline-navy" th:href="@{${cancelar}}">Cancelar</a>
+</div>
+
+</body>
+</html>

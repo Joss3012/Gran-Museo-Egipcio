@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<header th:fragment="navbar(paginaActiva)" class="site-header">
+    <nav class="navbar navbar-expand-lg navbar-dark museum-navbar" aria-label="Navegación principal">
+        <div class="container">
+            <a class="navbar-brand museum-brand" th:href="@{/}" aria-label="Gran Museo Egipcio, ir al inicio">
+                <span class="brand-mark" aria-hidden="true">△</span>
+                <span class="brand-copy">
+                    <strong>Gran Museo</strong>
+                    <small>Egipcio</small>
+                </span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#navegacionPrincipal" aria-controls="navegacionPrincipal"
+                    aria-expanded="false" aria-label="Abrir menú de navegación">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navegacionPrincipal">
+                <ul class="navbar-nav mx-auto mb-3 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/}"
+                           th:classappend="${paginaActiva == 'inicio'} ? ' active'"
+                           th:attr="aria-current=${paginaActiva == 'inicio'} ? 'page' : null">Inicio</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/tickets}"
+                           th:classappend="${paginaActiva == 'tickets'} ? ' active'"
+                           th:attr="aria-current=${paginaActiva == 'tickets'} ? 'page' : null">Tickets</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/reservas}"
+                           th:classappend="${paginaActiva == 'reservas'} ? ' active'"
+                           th:attr="aria-current=${paginaActiva == 'reservas'} ? 'page' : null">Reservas</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/galeria}"
+                           th:classappend="${paginaActiva == 'galeria'} ? ' active'"
+                           th:attr="aria-current=${paginaActiva == 'galeria'} ? 'page' : null">Galería</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/historia}"
+                           th:classappend="${paginaActiva == 'historia'} ? ' active'"
+                           th:attr="aria-current=${paginaActiva == 'historia'} ? 'page' : null">Historia</a>
+                    </li>
+                </ul>
+
+                <div class="navbar-actions d-flex flex-column flex-lg-row gap-2" sec:authorize="isAnonymous()">
+                    <a class="btn btn-link nav-register" th:href="@{/registro}"
+                       th:classappend="${paginaActiva == 'registro'} ? ' active'"
+                       th:attr="aria-current=${paginaActiva == 'registro'} ? 'page' : null">Crear cuenta</a>
+                    <a class="btn btn-gold btn-sm" th:href="@{/login}"
+                       th:classappend="${paginaActiva == 'login'} ? ' active'"
+                       th:attr="aria-current=${paginaActiva == 'login'} ? 'page' : null">Iniciar sesión</a>
+                </div>
+
+                <!-- Solo cambia lo que se muestra; la protección real está en SecurityConfig. -->
+                <div class="navbar-actions dropdown" sec:authorize="isAuthenticated()">
+                    <button class="btn btn-outline-ivory btn-sm dropdown-toggle account-toggle" type="button"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="visually-hidden">Menú de cuenta de </span>
+                        <span sec:authentication="principal.nombreCompleto">Usuario</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end account-menu">
+                        <li><span class="dropdown-item-text account-role" sec:authentication="principal.rol">ROL</span></li>
+                        <li sec:authorize="hasRole('CLIENTE')"><a class="dropdown-item" th:href="@{/cliente}">Mi cuenta</a></li>
+                        <li sec:authorize="hasRole('CLIENTE')"><a class="dropdown-item" th:href="@{/cliente/compras}">Mis compras</a></li>
+                        <li sec:authorize="hasRole('CLIENTE')"><a class="dropdown-item" th:href="@{/cliente/reservas}">Mis reservas</a></li>
+                        <li sec:authorize="hasRole('CLIENTE')"><a class="dropdown-item" th:href="@{/cliente/perfil}">Mi perfil</a></li>
+                        <li sec:authorize="hasRole('EMPLEADO')"><a class="dropdown-item" th:href="@{/empleado}">Panel del empleado</a></li>
+                        <li sec:authorize="hasRole('ADMINISTRADOR')"><a class="dropdown-item" th:href="@{/admin}">Panel del administrador</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form th:action="@{/logout}" method="post">
+                                <button class="dropdown-item" type="submit">Cerrar sesión</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>
+</body>
+</html>

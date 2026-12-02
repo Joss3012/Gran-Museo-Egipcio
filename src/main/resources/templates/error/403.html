@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('Acceso restringido', '/css/auth.css')}"></head>
+<body>
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/navbar :: navbar('')}"></header>
+
+<main id="contenido-principal" class="auth-page">
+    <div class="container">
+        <section class="panel-card text-center" aria-labelledby="titulo-403">
+            <p class="error-code" aria-hidden="true">403</p>
+            <h1 id="titulo-403">Acceso restringido</h1>
+            <p class="auth-lead">No tienes permisos para acceder a esta sección.</p>
+            <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
+                <a class="btn btn-gold" th:href="@{/}">Regresar al inicio</a>
+                <a class="btn btn-outline-navy" sec:authorize="hasRole('CLIENTE')" th:href="@{/cliente}">Ir a mi panel</a>
+                <a class="btn btn-outline-navy" sec:authorize="hasRole('EMPLEADO')" th:href="@{/empleado}">Ir a mi panel</a>
+                <a class="btn btn-outline-navy" sec:authorize="hasRole('ADMINISTRADOR')" th:href="@{/admin}">Ir a mi panel</a>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

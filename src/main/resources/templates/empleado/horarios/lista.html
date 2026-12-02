@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Horarios de visita', '/css/empleado.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Gestión del museo')}"></header>
+<div class="panel-layout">
+    <aside th:replace="~{fragments/empleado-sidebar :: menu(${seccion})}"></aside>
+    <main id="contenido-principal" class="panel-main">
+        <h1>Horarios de visita</h1>
+        <p class="panel-lead">Cupos ocupados = entradas de compras pendientes y aprobadas (las rechazadas no ocupan).
+            La capacidad nunca puede quedar por debajo de lo ocupado, y la fecha y hora de un horario no se editan.</p>
+        <div th:replace="~{fragments/empleado :: mensajes}"></div>
+
+        <div class="panel-dos-columnas">
+            <section class="panel-card" aria-labelledby="titulo-crear">
+                <h2 id="titulo-crear">Crear un horario</h2>
+                <form method="post" th:action="@{/empleado/horarios}" data-formulario>
+                    <div class="row g-2">
+                        <div class="col-12 col-sm-5"><label class="form-label" for="fechaNueva">Fecha</label>
+                            <input class="form-control" type="date" id="fechaNueva" name="fecha" required></div>
+                        <div class="col-6 col-sm-3"><label class="form-label" for="horaNueva">Hora</label>
+                            <input class="form-control" type="time" id="horaNueva" name="hora" required></div>
+                        <div class="col-6 col-sm-4"><label class="form-label" for="capacidadNueva">Capacidad</label>
+                            <input class="form-control" type="number" id="capacidadNueva" name="capacidad" min="1" value="50" required></div>
+                    </div>
+                    <button class="btn btn-gold mt-3" type="submit">Crear horario</button>
+                </form>
+            </section>
+
+            <section class="panel-card" aria-labelledby="titulo-generar">
+                <h2 id="titulo-generar">Generar horarios por rango</h2>
+                <form method="post" th:action="@{/empleado/horarios/generar}" data-formulario>
+                    <div class="row g-2">
+                        <div class="col-6"><label class="form-label" for="desdeGenerar">Desde</label>
+                            <input class="form-control" type="date" id="desdeGenerar" name="desde" required></div>
+                        <div class="col-6"><label class="form-label" for="hastaGenerar">Hasta</label>
+                            <input class="form-control" type="date" id="hastaGenerar" name="hasta" required></div>
+                    </div>
+                    <fieldset class="mt-2">
+                        <legend class="form-label fs-6">Horas</legend>
+                        <div class="d-flex flex-wrap gap-3">
+                            <div class="form-check" th:each="h, i : ${horasBase}">
+                                <input class="form-check-input" type="checkbox" name="horas" checked th:value="${h}" th:id="'hora' + ${i.index}">
+                                <label class="form-check-label" th:for="'hora' + ${i.index}" th:text="${h}">09:00</label>
+                            </div>
+                        </div>
+                    </fieldset>
+                    <label class="form-label mt-2" for="capacidadGenerar">Capacidad por horario</label>
+                    <input class="form-control" type="number" id="capacidadGenerar" name="capacidad" min="1" value="50" required>
+                    <p class="panel-hint" th:text="'Máximo ' + ${maxDias} + ' días por operación. No duplica ni modifica horarios existentes.'">Máximo 30 días.</p>
+                    <button class="btn btn-gold" type="submit">Generar</button>
+                </form>
+            </section>
+        </div>
+
+        <section class="panel-card">
+            <h2 class="visually-hidden">Filtros</h2>
+            <form class="panel-filtros" method="get" th:action="@{/empleado/horarios}">
+                <div><label class="form-label" for="desde">Fecha desde</label>
+                    <input class="form-control" type="date" id="desde" name="desde" th:value="${desde}"></div>
+                <div><label class="form-label" for="hasta">Fecha hasta</label>
+                    <input class="form-control" type="date" id="hasta" name="hasta" th:value="${hasta}"></div>
+                <div><label class="form-label" for="estado">Estado</label>
+                    <select class="form-select" id="estado" name="estado">
+                        <option value="">Todos</option>
+                        <option value="activos" th:selected="${estado == 'activos'}">Activos</option>
+                        <option value="inactivos" th:selected="${estado == 'inactivos'}">Inactivos</option>
+                    </select></div>
+                <div class="panel-filtros-botones">
+                    <button class="btn btn-gold" type="submit">Buscar</button>
+                    <a class="btn btn-outline-navy" th:href="@{/empleado/horarios}">Limpiar filtros</a>
+                </div>
+            </form>
+            <p class="panel-hint mt-2">Sin fechas se muestran los horarios desde hoy.</p>
+        </section>
+
+        <section class="panel-card" th:if="${pagina != null}">
+            <div class="table-responsive" th:unless="${pagina.isEmpty()}">
+                <table class="table panel-tabla">
+                    <caption th:text="${pagina.totalElements} + ' horario(s)'">0</caption>
+                    <thead>
+                        <tr><th scope="col">Fecha</th><th scope="col">Hora</th><th scope="col">Ocupados</th><th scope="col">Disponibles</th>
+                            <th scope="col">Capacidad</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="h : ${pagina.content}">
+                            <td th:text="${#temporals.format(h.fecha, 'dd/MM/yyyy')}">01/12/2026</td>
+                            <td th:text="${h.hora}">10:00</td>
+                            <td th:text="${h.ocupados}">0</td>
+                            <td th:text="${h.disponibles}">50</td>
+                            <td>
+                                <form class="panel-capacidad" method="post" th:action="@{/empleado/horarios/{id}/capacidad(id=${h.id})}">
+                                    <label class="visually-hidden" th:for="'cap' + ${h.id}" th:text="'Capacidad del horario ' + ${h.fecha} + ' ' + ${h.hora}">Capacidad</label>
+                                    <input class="form-control form-control-sm" type="number" name="capacidad" th:min="${h.ocupados > 0 ? h.ocupados : 1}"
+                                           th:id="'cap' + ${h.id}" th:value="${h.capacidad}">
+                                    <button class="btn btn-outline-navy btn-sm" type="submit">Guardar</button>
+                                </form>
+                            </td>
+                            <td><span th:replace="~{fragments/empleado :: activo(${h.activo})}"></span>
+                                <small class="d-block text-muted" th:if="${h.pasado}">Ya pasó</small></td>
+                            <td><form th:replace="~{fragments/empleado :: botonEstado('/empleado/horarios', ${h.id}, ${h.activo}, ${h.fecha} + ' ' + ${h.hora})}"></form></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav class="panel-paginacion" aria-label="Paginación" th:if="${pagina.totalPages > 1}">
+                <a class="btn btn-outline-navy btn-sm" th:if="${pagina.hasPrevious()}"
+                   th:href="@{/empleado/horarios(desde=${desde},hasta=${hasta},estado=${estado},pagina=${pagina.number - 1})}">‹ Anterior</a>
+                <span th:text="'Página ' + ${pagina.number + 1} + ' de ' + ${pagina.totalPages}">Página 1</span>
+                <a class="btn btn-outline-navy btn-sm" th:if="${pagina.hasNext()}"
+                   th:href="@{/empleado/horarios(desde=${desde},hasta=${hasta},estado=${estado},pagina=${pagina.number + 1})}">Siguiente ›</a>
+            </nav>
+            <p class="panel-vacio" th:if="${pagina.isEmpty()}">No hay horarios con los filtros seleccionados.</p>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/empleado.js}"></script>
+</body>
+</html>

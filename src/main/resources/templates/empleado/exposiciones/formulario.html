@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${idRegistro == null} ? 'Nueva exposición' : 'Editar exposición', '/css/empleado.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Gestión del museo')}"></header>
+<div class="panel-layout">
+    <aside th:replace="~{fragments/empleado-sidebar :: menu(${seccion})}"></aside>
+    <main id="contenido-principal" class="panel-main">
+        <h1 th:text="${idRegistro == null} ? 'Nueva exposición' : 'Editar exposición'">Exposición</h1>
+        <p class="panel-lead">Los campos con * son obligatorios. Los cambios se verán en el Home en la siguiente visita.</p>
+
+        <!-- Mismo formulario para crear y editar: solo cambian el título y la acción. -->
+        <section class="panel-card panel-form-ancho">
+            <form method="post" th:object="${exposicion}" novalidate data-formulario
+                  th:action="${idRegistro == null} ? @{/empleado/exposiciones} : @{/empleado/exposiciones/{id}/actualizar(id=${idRegistro})}">
+                <div th:replace="~{fragments/empleado :: erroresGlobales}"></div>
+                <div class="mb-3">
+                    <label class="form-label" for="nombre">Nombre *</label>
+                    <input class="form-control" th:field="*{nombre}" maxlength="150" required th:classappend="${#fields.hasErrors('nombre')} ? ' is-invalid'">
+                    <p class="panel-error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">Error</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="descripcion">Descripción *</label>
+                    <textarea class="form-control" th:field="*{descripcion}" rows="3" maxlength="1000" required th:classappend="${#fields.hasErrors('descripcion')} ? ' is-invalid'"></textarea>
+                    <p class="panel-error" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}">Error</p>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="tipo">Tipo *</label>
+                        <select class="form-select" th:field="*{tipo}" th:classappend="${#fields.hasErrors('tipo')} ? ' is-invalid'">
+                            <option value="">Selecciona</option>
+                            <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.etiqueta}">Temporal</option>
+                        </select>
+                        <p class="panel-error" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}">Error</p>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="ordenVisualizacion">Orden de visualización</label>
+                        <input class="form-control" type="number" min="0" max="999" th:field="*{ordenVisualizacion}">
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="fechaInicio">Fecha de inicio (opcional)</label>
+                        <input class="form-control" type="date" th:field="*{fechaInicio}">
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="fechaFin">Fecha de fin (opcional)</label>
+                        <input class="form-control" type="date" th:field="*{fechaFin}">
+                    </div>
+                </div>
+                <p class="panel-hint mb-3">Si indicas fechas, la exposición solo se publica entre esas fechas. Sin fechas, se publica mientras esté activa.</p>
+                <div class="mb-3">
+                    <label class="form-label" for="disponibilidad">Texto de disponibilidad *</label>
+                    <input class="form-control" th:field="*{disponibilidad}" maxlength="150" placeholder="Ej.: Del 1 al 31 de marzo" th:classappend="${#fields.hasErrors('disponibilidad')} ? ' is-invalid'">
+                    <p class="panel-error" th:if="${#fields.hasErrors('disponibilidad')}" th:errors="*{disponibilidad}">Error</p>
+                </div>
+                <div th:replace="~{fragments/empleado :: selectorImagen('rutaImagen', 'Imagen', true)}"></div>
+                <div class="mb-3">
+                    <label class="form-label" for="textoAlternativo">Texto alternativo de la imagen *</label>
+                    <input class="form-control" th:field="*{textoAlternativo}" maxlength="255" th:classappend="${#fields.hasErrors('textoAlternativo')} ? ' is-invalid'">
+                    <p class="panel-error" th:if="${#fields.hasErrors('textoAlternativo')}" th:errors="*{textoAlternativo}">Error</p>
+                </div>
+                <div th:replace="~{fragments/empleado :: botonesFormulario('/empleado/exposiciones')}"></div>
+            </form>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/empleado.js}"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Editar información', '/css/empleado.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Gestión del museo')}"></header>
+<div class="panel-layout">
+    <aside th:replace="~{fragments/empleado-sidebar :: menu(${seccion})}"></aside>
+    <main id="contenido-principal" class="panel-main">
+        <h1>Editar información</h1>
+        <p class="panel-lead">Solo se editan los textos de la tarjeta. Los campos con * son obligatorios.</p>
+        <section class="panel-card panel-form">
+            <form method="post" th:object="${info}" novalidate data-formulario
+                  th:action="@{/empleado/informacion/{id}/actualizar(id=${idRegistro})}">
+                <div class="mb-3">
+                    <label class="form-label" for="etiqueta">Etiqueta *</label>
+                    <input class="form-control" th:field="*{etiqueta}" maxlength="100" th:classappend="${#fields.hasErrors('etiqueta')} ? ' is-invalid'">
+                    <p class="panel-error" th:if="${#fields.hasErrors('etiqueta')}" th:errors="*{etiqueta}">Error</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="titulo">Título *</label>
+                    <input class="form-control" th:field="*{titulo}" maxlength="150" th:classappend="${#fields.hasErrors('titulo')} ? ' is-invalid'">
+                    <p class="panel-error" th:if="${#fields.hasErrors('titulo')}" th:errors="*{titulo}">Error</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="descripcion">Descripción *</label>
+                    <input class="form-control" th:field="*{descripcion}" maxlength="255" th:classappend="${#fields.hasErrors('descripcion')} ? ' is-invalid'">
+                    <p class="panel-error" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}">Error</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="nota">Nota (opcional)</label>
+                    <input class="form-control" th:field="*{nota}" maxlength="150">
+                </div>
+                <div th:replace="~{fragments/empleado :: botonesFormulario('/empleado/informacion')}"></div>
+            </form>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/empleado.js}"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${idRegistro == null} ? 'Agregar imagen' : 'Editar imagen', '/css/empleado.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Gestión del museo')}"></header>
+<div class="panel-layout">
+    <aside th:replace="~{fragments/empleado-sidebar :: menu(${seccion})}"></aside>
+    <main id="contenido-principal" class="panel-main">
+        <h1 th:text="${idRegistro == null} ? 'Agregar imagen' : 'Editar imagen'">Imagen</h1>
+        <p class="panel-lead">Los campos con * son obligatorios. Autor, fuente y licencia solo deben completarse con datos verificados.</p>
+
+        <section class="panel-card panel-form-ancho">
+            <form method="post" th:object="${imagen}" novalidate data-formulario
+                  th:action="${idRegistro == null} ? @{/empleado/galeria} : @{/empleado/galeria/{id}/actualizar(id=${idRegistro})}">
+                <div th:replace="~{fragments/empleado :: erroresGlobales}"></div>
+                <div class="mb-3">
+                    <label class="form-label" for="titulo">Título *</label>
+                    <input class="form-control" th:field="*{titulo}" maxlength="150" required th:classappend="${#fields.hasErrors('titulo')} ? ' is-invalid'">
+                    <p class="panel-error" th:if="${#fields.hasErrors('titulo')}" th:errors="*{titulo}">Error</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="descripcion">Descripción *</label>
+                    <textarea class="form-control" th:field="*{descripcion}" rows="3" maxlength="1000" th:classappend="${#fields.hasErrors('descripcion')} ? ' is-invalid'"></textarea>
+                    <p class="panel-error" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}">Error</p>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="categoria">Categoría *</label>
+                        <select class="form-select" th:field="*{categoria}" th:classappend="${#fields.hasErrors('categoria')} ? ' is-invalid'">
+                            <option value="">Selecciona</option>
+                            <option th:each="c : ${categorias}" th:value="${c}" th:text="${c.etiqueta}">Esculturas</option>
+                        </select>
+                        <p class="panel-error" th:if="${#fields.hasErrors('categoria')}" th:errors="*{categoria}">Error</p>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="ordenVisualizacion">Orden de visualización</label>
+                        <input class="form-control" type="number" min="0" max="999" th:field="*{ordenVisualizacion}">
+                    </div>
+                </div>
+                <div th:replace="~{fragments/empleado :: selectorImagen('rutaImagen', 'Imagen', true)}"></div>
+                <div class="mb-3">
+                    <label class="form-label" for="textoAlternativo">Texto alternativo *</label>
+                    <input class="form-control" th:field="*{textoAlternativo}" maxlength="255" th:classappend="${#fields.hasErrors('textoAlternativo')} ? ' is-invalid'">
+                    <p class="panel-error" th:if="${#fields.hasErrors('textoAlternativo')}" th:errors="*{textoAlternativo}">Error</p>
+                </div>
+                <fieldset class="row g-3">
+                    <legend class="h6">Créditos (opcionales)</legend>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label" for="autor">Autor</label>
+                        <input class="form-control" th:field="*{autor}" maxlength="150">
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label" for="fuente">Fuente</label>
+                        <input class="form-control" th:field="*{fuente}" maxlength="255">
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label" for="licencia">Licencia</label>
+                        <input class="form-control" th:field="*{licencia}" maxlength="150">
+                    </div>
+                </fieldset>
+                <div th:replace="~{fragments/empleado :: botonesFormulario('/empleado/galeria')}"></div>
+            </form>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/empleado.js}"></script>
+</body>
+</html>

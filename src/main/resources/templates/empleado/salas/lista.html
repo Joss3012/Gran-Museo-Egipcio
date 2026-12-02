@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Salas', '/css/empleado.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Gestión del museo')}"></header>
+<div class="panel-layout">
+    <aside th:replace="~{fragments/empleado-sidebar :: menu(${seccion})}"></aside>
+    <main id="contenido-principal" class="panel-main">
+        <div class="panel-titulo">
+            <div>
+                <h1>Salas</h1>
+                <p class="panel-lead">Los cambios de precio solo afectan a reservas nuevas. No se permite reducir la capacidad,
+                    cambiar el horario ni desactivar una sala si eso afecta a reservas futuras pendientes o aprobadas.</p>
+            </div>
+            <a class="btn btn-gold" th:href="@{/empleado/salas/nueva}">+ Nueva sala</a>
+        </div>
+        <div th:replace="~{fragments/empleado :: mensajes}"></div>
+        <section class="panel-card">
+            <div class="table-responsive">
+                <table class="table panel-tabla">
+                    <caption th:text="${salas.size()} + ' sala(s)'">0</caption>
+                    <thead>
+                        <tr><th scope="col">Nombre</th><th scope="col">Capacidad</th><th scope="col">Precio por hora</th>
+                            <th scope="col">Horario</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="s : ${salas}">
+                            <td class="panel-celda-texto" th:text="${s.nombre}">Sala</td>
+                            <td th:text="${s.capacidad}">50</td>
+                            <td th:text="'USD ' + ${#numbers.formatDecimal(s.precioHora, 1, 2, 'POINT')}">USD 40.00</td>
+                            <td th:text="${s.horaApertura} + ' - ' + ${s.horaCierre}">09:00 - 18:00</td>
+                            <td><span th:replace="~{fragments/empleado :: activo(${s.activo})}"></span></td>
+                            <td class="panel-acciones">
+                                <a class="btn btn-outline-navy btn-sm" th:href="@{/empleado/salas/{id}/editar(id=${s.id})}">Editar<span class="visually-hidden" th:text="' ' + ${s.nombre}"></span></a>
+                                <form th:replace="~{fragments/empleado :: botonEstado('/empleado/salas', ${s.id}, ${s.activo}, ${s.nombre})}"></form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/empleado.js}"></script>
+</body>
+</html>

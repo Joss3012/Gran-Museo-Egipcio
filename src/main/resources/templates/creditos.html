@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Créditos de imágenes', '/css/home.css')}"></head>
+<body>
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/navbar :: navbar(${paginaActiva})}"></header>
+
+<main id="contenido-principal">
+    <section class="section-space" aria-labelledby="titulo-creditos">
+        <div class="container">
+            <h1 id="titulo-creditos">Créditos de imágenes</h1>
+            <p>Las fotografías del sitio provienen de <a href="https://commons.wikimedia.org/" rel="noopener" target="_blank">Wikimedia Commons</a>
+                y se usan según su licencia libre (dominio público, CC0, CC BY o CC BY-SA). Fueron redimensionadas a un máximo de 1200 px y la foto de la fachada se recortó para centrar el edificio;
+                no se alteró su contenido. Este es un proyecto académico no oficial.</p>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <caption>Imágenes usadas, su autor y su licencia</caption>
+                    <thead>
+                        <tr><th scope="col">Vista</th><th scope="col">Archivo en el sitio</th><th scope="col">Obra original</th><th scope="col">Autor</th><th scope="col">Licencia</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><img th:src="@{/img/home/hero-museo.jpg}" alt="" width="96" height="72" loading="lazy" class="creditos-miniatura"></td>
+                            <td><code>/img/home/hero-museo.jpg</code></td>
+                            <td><a href="https://commons.wikimedia.org/wiki/File:Grand_Egyptian_Museum_Facade_3.jpg" rel="noopener" target="_blank">Grand Egyptian Museum Facade 3.jpg</a></td>
+                            <td>Slyronit</td>
+                            <td><a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" rel="license noopener" target="_blank">CC BY-SA 4.0</a></td>
+                        </tr>
+                        <tr>
+                            <td><img th:src="@{/img/galeria/fachada-museo.jpg}" alt="" width="96" height="72" loading="lazy" class="creditos-miniatura"></td>
+                            <td><code>/img/galeria/fachada-museo.jpg</code></td>
+                            <td><a href="https://commons.wikimedia.org/wiki/File:Entrance_to_Tha_Grand_Egyptian_Museum.jpg" rel="noopener" target="_blank">Entrance to Tha Grand Egyptian Museum.jpg</a></td>
+                            <td>فاطمة ايمن</td>
+                            <td><a href="https://creativecommons.org/publicdomain/zero/1.0/deed.es" rel="license noopener" target="_blank">CC0</a></td>
+                        </tr>
+                        <tr>
+                            <td><img th:src="@{/img/galeria/gran-escalinata.jpg}" alt="" width="96" height="72" loading="lazy" class="creditos-miniatura"></td>
+                            <td><code>/img/galeria/gran-escalinata.jpg</code></td>
+                            <td><a href="https://commons.wikimedia.org/wiki/File:Grand_Staircase_(GEM).jpg" rel="noopener" target="_blank">Grand Staircase (GEM).jpg</a></td>
+                            <td>Richard Mortel from Riyadh, Saudi Arabia</td>
+                            <td><a href="https://creativecommons.org/licenses/by/2.0/deed.es" rel="license noopener" target="_blank">CC BY 2.0</a></td>
+                        </tr>
+                        <tr>
+                            <td><img th:src="@{/img/galeria/galerias-interiores.jpg}" alt="" width="96" height="72" loading="lazy" class="creditos-miniatura"></td>
+                            <td><code>/img/galeria/galerias-interiores.jpg</code></td>
+                            <td><a href="https://commons.wikimedia.org/wiki/File:Grand_Egyptian_Museum_-_Painted_tomb_chapel_interior.jpg" rel="noopener" target="_blank">Grand Egyptian Museum - Painted tomb chapel interior.jpg</a></td>
+                            <td>Alena Belova for Exhibo</td>
+                            <td><a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" rel="license noopener" target="_blank">CC BY-SA 4.0</a></td>
+                        </tr>
+                        <tr>
+                            <td><img th:src="@{/img/galeria/divinidades.jpg}" alt="" width="96" height="72" loading="lazy" class="creditos-miniatura"></td>
+                            <td><code>/img/galeria/divinidades.jpg</code></td>
+                            <td><a href="https://commons.wikimedia.org/wiki/File:Ancient_Egypt_Stone_Statue_of_Sekhmet.jpg" rel="noopener" target="_blank">Ancient Egypt Stone Statue of Sekhmet.jpg</a></td>
+                            <td>Gary Todd</td>
+                            <td><a href="https://creativecommons.org/publicdomain/zero/1.0/deed.es" rel="license noopener" target="_blank">CC0</a></td>
+                        </tr>
+                        <tr>
+                            <td><img th:src="@{/img/galeria/mascara-tutankamon.jpg}" alt="" width="96" height="72" loading="lazy" class="creditos-miniatura"></td>
+                            <td><code>/img/galeria/mascara-tutankamon.jpg</code></td>
+                            <td><a href="https://commons.wikimedia.org/wiki/File:CairoEgMuseumTaaMaskMostlyPhotographed.jpg" rel="noopener" target="_blank">CairoEgMuseumTaaMaskMostlyPhotographed.jpg</a></td>
+                            <td>Roland Unger</td>
+                            <td>Public domain</td>
+                        </tr>
+                        <tr>
+                            <td><img th:src="@{/img/exposiciones/ramses-ii.jpg}" alt="" width="96" height="72" loading="lazy" class="creditos-miniatura"></td>
+                            <td><code>/img/exposiciones/ramses-ii.jpg</code></td>
+                            <td><a href="https://commons.wikimedia.org/wiki/File:Statue_of_Ramesses_II_at_the_Grand_Egyptian_Museum.jpg" rel="noopener" target="_blank">Statue of Ramesses II at the Grand Egyptian Museum.jpg</a></td>
+                            <td>Slyronit</td>
+                            <td><a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" rel="license noopener" target="_blank">CC BY-SA 4.0</a></td>
+                        </tr>
+                        <tr>
+                            <td><img th:src="@{/img/exposiciones/barca-solar.jpg}" alt="" width="96" height="72" loading="lazy" class="creditos-miniatura"></td>
+                            <td><code>/img/exposiciones/barca-solar.jpg</code></td>
+                            <td><a href="https://commons.wikimedia.org/wiki/File:Grand_Egyptian_Museum_-_Khufu_ship.jpg" rel="noopener" target="_blank">Grand Egyptian Museum - Khufu ship.jpg</a></td>
+                            <td>Alena Belova for Exhibo</td>
+                            <td><a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" rel="license noopener" target="_blank">CC BY-SA 4.0</a></td>
+                        </tr>
+                        <tr>
+                            <td><img th:src="@{/img/exposiciones/tutankamon.jpg}" alt="" width="96" height="72" loading="lazy" class="creditos-miniatura"></td>
+                            <td><code>/img/exposiciones/tutankamon.jpg</code></td>
+                            <td><a href="https://commons.wikimedia.org/wiki/File:Tutankhamun_throne.jpg" rel="noopener" target="_blank">Tutankhamun throne.jpg</a></td>
+                            <td>Yveke</td>
+                            <td><a href="https://creativecommons.org/licenses/by-sa/2.0/deed.es" rel="license noopener" target="_blank">CC BY-SA 2.0</a></td>
+                        </tr>
+                        <tr>
+                            <td><img th:src="@{/img/exposiciones/arte-funerario.jpg}" alt="" width="96" height="72" loading="lazy" class="creditos-miniatura"></td>
+                            <td><code>/img/exposiciones/arte-funerario.jpg</code></td>
+                            <td><a href="https://commons.wikimedia.org/wiki/File:Xxii-xxiv_dinastia,_sarcofago_di_tetet,_01.JPG" rel="noopener" target="_blank">Xxii-xxiv dinastia, sarcofago di tetet, 01.JPG</a></td>
+                            <td>sailko</td>
+                            <td><a href="https://creativecommons.org/licenses/by-sa/3.0/deed.es" rel="license noopener" target="_blank">CC BY-SA 3.0</a></td>
+                        </tr>
+                        <tr>
+                            <td><img th:src="@{/img/exposiciones/jeroglificos.jpg}" alt="" width="96" height="72" loading="lazy" class="creditos-miniatura"></td>
+                            <td><code>/img/exposiciones/jeroglificos.jpg</code></td>
+                            <td><a href="https://commons.wikimedia.org/wiki/File:Karnak_temple_wall_hieroglyphic_script.jpg" rel="noopener" target="_blank">Karnak temple wall hieroglyphic script.jpg</a></td>
+                            <td>Mmelouk</td>
+                            <td><a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" rel="license noopener" target="_blank">CC BY-SA 4.0</a></td>
+                        </tr>
+                        <tr>
+                            <td><img th:src="@{/img/exposiciones/colecciones.jpg}" alt="" width="96" height="72" loading="lazy" class="creditos-miniatura"></td>
+                            <td><code>/img/exposiciones/colecciones.jpg</code></td>
+                            <td><a href="https://commons.wikimedia.org/wiki/File:Egyptian_Museum_Halls_(Cairo)_02.jpg" rel="noopener" target="_blank">Egyptian Museum Halls (Cairo) 02.jpg</a></td>
+                            <td>Шухрат Саъдиев</td>
+                            <td><a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" rel="license noopener" target="_blank">CC BY-SA 4.0</a></td>
+                        </tr>
+                        <tr>
+                            <td><img th:src="@{/img/exposiciones/faraones.jpg}" alt="" width="96" height="72" loading="lazy" class="creditos-miniatura"></td>
+                            <td><code>/img/exposiciones/faraones.jpg</code></td>
+                            <td><a href="https://commons.wikimedia.org/wiki/File:Templo_de_Rams%C3%A9s_II,_Abu_Simbel,_Egipto,_2022-04-02,_DD_03.jpg" rel="noopener" target="_blank">Templo de Ramsés II, Abu Simbel, Egipto, 2022-04-02, DD 03.jpg</a></td>
+                            <td>Diego Delso</td>
+                            <td><a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" rel="license noopener" target="_blank">CC BY-SA 4.0</a></td>
+                        </tr>
+                        <tr>
+                            <td><img th:src="@{/img/historia/barca-solar-previa.jpg}" alt="" width="96" height="72" loading="lazy" class="creditos-miniatura"></td>
+                            <td><code>/img/historia/barca-solar-previa.jpg</code></td>
+                            <td><a href="https://commons.wikimedia.org/wiki/File:By_ovedc_-_Khufu_ship_-_06.jpg" rel="noopener" target="_blank">By ovedc - Khufu ship - 06.jpg</a></td>
+                            <td>Ovedc</td>
+                            <td><a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" rel="license noopener" target="_blank">CC BY-SA 4.0</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="small">El modelo 3D de la página Historia es una reconstrucción simplificada hecha para el proyecto, no una fotografía.</p>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

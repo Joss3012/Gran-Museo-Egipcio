@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Seguridad', '/css/cliente.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Portal del visitante')}"></header>
+
+<div class="panel-layout">
+    <aside th:replace="~{fragments/cliente-sidebar :: menu(${seccion})}"></aside>
+
+    <main id="contenido-principal" class="panel-main">
+        <h1>Seguridad</h1>
+        <p class="panel-lead">Cambia la contraseña de tu cuenta. Al terminar se cerrará tu sesión y deberás ingresar con la nueva contraseña.</p>
+
+        <section class="panel-card panel-form" aria-labelledby="titulo-cambio">
+            <h2 id="titulo-cambio">Cambiar contraseña</h2>
+
+            <!-- Las contraseñas nunca se vuelven a escribir en el HTML (value vacío). -->
+            <form th:action="@{/cliente/seguridad/password}" th:object="${cambio}" method="post" novalidate data-form-password>
+                <div class="mb-3">
+                    <label class="form-label" for="passwordActual">Contraseña actual</label>
+                    <div class="password-wrapper">
+                        <input class="form-control" type="password" id="passwordActual" name="passwordActual" value=""
+                               required autocomplete="current-password"
+                               th:classappend="${#fields.hasErrors('passwordActual')} ? ' is-invalid'"
+                               th:attr="aria-describedby=${#fields.hasErrors('passwordActual')} ? 'error-actual' : null">
+                        <button class="password-toggle" type="button" data-toggle-password="passwordActual"
+                                aria-controls="passwordActual" aria-pressed="false">Mostrar</button>
+                    </div>
+                    <p class="panel-error" id="error-actual" th:if="${#fields.hasErrors('passwordActual')}" th:errors="*{passwordActual}">Error</p>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="nuevaPassword">Nueva contraseña</label>
+                    <div class="password-wrapper">
+                        <input class="form-control" type="password" id="nuevaPassword" name="nuevaPassword" value=""
+                               required minlength="8" autocomplete="new-password"
+                               th:classappend="${#fields.hasErrors('nuevaPassword')} ? ' is-invalid'"
+                               th:attr="aria-describedby=${#fields.hasErrors('nuevaPassword')} ? 'requisito-nueva error-nueva' : 'requisito-nueva'">
+                        <button class="password-toggle" type="button" data-toggle-password="nuevaPassword"
+                                aria-controls="nuevaPassword" aria-pressed="false">Mostrar</button>
+                    </div>
+                    <p class="panel-hint" id="requisito-nueva" aria-live="polite" data-requisito>○ Al menos 8 caracteres y diferente de la actual.</p>
+                    <p class="panel-error" id="error-nueva" th:if="${#fields.hasErrors('nuevaPassword')}" th:errors="*{nuevaPassword}">Error</p>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="confirmarPassword">Confirmar nueva contraseña</label>
+                    <div class="password-wrapper">
+                        <input class="form-control" type="password" id="confirmarPassword" name="confirmarPassword" value=""
+                               required autocomplete="new-password"
+                               th:classappend="${#fields.hasErrors('confirmarPassword')} ? ' is-invalid'"
+                               th:attr="aria-describedby=${#fields.hasErrors('confirmarPassword')} ? 'coincidencia error-confirmar' : 'coincidencia'">
+                        <button class="password-toggle" type="button" data-toggle-password="confirmarPassword"
+                                aria-controls="confirmarPassword" aria-pressed="false">Mostrar</button>
+                    </div>
+                    <p class="panel-hint" id="coincidencia" aria-live="polite" data-coincidencia></p>
+                    <p class="panel-error" id="error-confirmar" th:if="${#fields.hasErrors('confirmarPassword')}" th:errors="*{confirmarPassword}">Error</p>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-gold" type="submit">Actualizar contraseña</button>
+                    <a class="btn btn-outline-navy" th:href="@{/cliente}">Volver al panel</a>
+                </div>
+            </form>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/auth.js}"></script>
+<script th:src="@{/js/cliente.js}"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Mi cuenta', '/css/cliente.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Portal del visitante')}"></header>
+
+<div class="panel-layout">
+    <aside th:replace="~{fragments/cliente-sidebar :: menu(${seccion})}"></aside>
+
+    <main id="contenido-principal" class="panel-main" th:object="${resumen}">
+        <h1>Bienvenido, <span th:text="${cuenta.nombres}">Cliente</span></h1>
+        <p class="panel-lead">Consulta tus compras, administra tus solicitudes y planifica tu próxima experiencia en el Gran Museo Egipcio.</p>
+
+        <!-- Indicadores calculados en PostgreSQL solo con los registros de este cliente. -->
+        <section class="panel-stats" aria-label="Resumen de tu cuenta">
+            <div class="panel-stat"><p class="panel-stat-num" th:text="*{totalCompras}">0</p><p>Compras de tickets</p></div>
+            <div class="panel-stat"><p class="panel-stat-num" th:text="*{totalReservas}">0</p><p>Solicitudes de reserva</p></div>
+            <div class="panel-stat"><p class="panel-stat-num" th:text="*{totalPendientes}">0</p><p>Pendientes de revisión</p></div>
+            <div class="panel-stat"><p class="panel-stat-num" th:text="*{totalAprobadas}">0</p><p>Aprobadas</p></div>
+        </section>
+
+        <section class="panel-card" aria-labelledby="titulo-actividad">
+            <h2 id="titulo-actividad">Actividad reciente</h2>
+            <ul class="panel-lista" th:unless="*{actividadReciente.isEmpty()}">
+                <li th:each="a : *{actividadReciente}">
+                    <div>
+                        <p class="panel-lista-titulo"><span th:text="${a.tipo}">Compra</span> · <span th:text="${a.codigo}">GME-0000</span></p>
+                        <p class="panel-lista-detalle"><span th:text="${a.descripcion}">Detalle</span> · registrada el <span th:text="${a.fecha}">01/01/2026</span></p>
+                    </div>
+                    <span th:replace="~{fragments/panel :: estado(${a.estado})}"></span>
+                    <a class="btn btn-outline-navy btn-sm" th:href="@{${a.enlace}}">Ver comprobante<span class="visually-hidden" th:text="' ' + ${a.codigo}"></span></a>
+                </li>
+            </ul>
+            <div class="panel-vacio" th:if="*{actividadReciente.isEmpty()}">
+                <p>Aún no tienes actividad registrada. Explora nuestras entradas y espacios disponibles.</p>
+                <a class="btn btn-gold btn-sm" th:href="@{/tickets}">Comprar tickets</a>
+                <a class="btn btn-outline-navy btn-sm" th:href="@{/reservas}">Reservar una sala</a>
+            </div>
+        </section>
+
+        <div class="panel-dos-columnas">
+            <section class="panel-card" aria-labelledby="titulo-visitas">
+                <h2 id="titulo-visitas">Próximas visitas</h2>
+                <ul class="panel-lista" th:unless="*{proximasVisitas.isEmpty()}">
+                    <li th:each="v : *{proximasVisitas}">
+                        <div>
+                            <p class="panel-lista-titulo"><span th:text="${v.fechaVisita}">01/01/2026</span> · <span th:text="${v.horaVisita}">10:00</span></p>
+                            <p class="panel-lista-detalle"><span th:text="${v.cantidadEntradas}">2</span> entradas · <span th:text="${v.codigo}">GME</span></p>
+                        </div>
+                        <a class="btn btn-outline-navy btn-sm" th:href="@{/cliente/compras/{c}(c=${v.codigo})}">Ver comprobante</a>
+                    </li>
+                </ul>
+                <p class="panel-vacio" th:if="*{proximasVisitas.isEmpty()}">No tienes visitas confirmadas.</p>
+            </section>
+
+            <section class="panel-card" aria-labelledby="titulo-proximas-reservas">
+                <h2 id="titulo-proximas-reservas">Próximas reservas</h2>
+                <ul class="panel-lista" th:unless="*{proximasReservas.isEmpty()}">
+                    <li th:each="r : *{proximasReservas}">
+                        <div>
+                            <p class="panel-lista-titulo" th:text="${r.sala}">Sala</p>
+                            <p class="panel-lista-detalle"><span th:text="${r.fechaEvento}">01/01/2026</span>, <span th:text="${r.horaInicio} + '-' + ${r.horaFin}">10:00-12:00</span> · <span th:text="${r.numeroAsistentes}">20</span> asistentes</p>
+                        </div>
+                        <a class="btn btn-outline-navy btn-sm" th:href="@{/cliente/reservas/{c}(c=${r.codigo})}">Ver comprobante</a>
+                    </li>
+                </ul>
+                <p class="panel-vacio" th:if="*{proximasReservas.isEmpty()}">No tienes reservas confirmadas.</p>
+            </section>
+        </div>
+
+        <section class="panel-card" aria-labelledby="titulo-accesos">
+            <h2 id="titulo-accesos">Accesos rápidos</h2>
+            <div class="panel-accesos">
+                <a class="btn btn-gold" th:href="@{/tickets}">Comprar tickets</a>
+                <a class="btn btn-gold" th:href="@{/reservas}">Reservar una sala</a>
+                <a class="btn btn-outline-navy" th:href="@{/cliente/compras}">Mis compras</a>
+                <a class="btn btn-outline-navy" th:href="@{/cliente/reservas}">Mis reservas</a>
+                <a class="btn btn-outline-navy" th:href="@{/cliente/seguridad}">Cambiar contraseña</a>
+            </div>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

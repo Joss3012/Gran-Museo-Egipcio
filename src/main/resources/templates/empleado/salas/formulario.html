@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${idRegistro == null} ? 'Nueva sala' : 'Editar sala', '/css/empleado.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Gestión del museo')}"></header>
+<div class="panel-layout">
+    <aside th:replace="~{fragments/empleado-sidebar :: menu(${seccion})}"></aside>
+    <main id="contenido-principal" class="panel-main">
+        <h1 th:text="${idRegistro == null} ? 'Nueva sala' : 'Editar sala'">Sala</h1>
+        <p class="panel-lead">Los campos con * son obligatorios. Las reservas existentes conservan su precio y total originales.</p>
+        <section class="panel-card panel-form-ancho">
+            <form method="post" th:object="${sala}" novalidate data-formulario
+                  th:action="${idRegistro == null} ? @{/empleado/salas} : @{/empleado/salas/{id}/actualizar(id=${idRegistro})}">
+                <div th:replace="~{fragments/empleado :: erroresGlobales}"></div>
+                <div class="mb-3">
+                    <label class="form-label" for="nombre">Nombre *</label>
+                    <input class="form-control" th:field="*{nombre}" maxlength="100" th:classappend="${#fields.hasErrors('nombre')} ? ' is-invalid'">
+                    <p class="panel-error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">Error</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="descripcion">Descripción *</label>
+                    <textarea class="form-control" th:field="*{descripcion}" rows="3" maxlength="1000" th:classappend="${#fields.hasErrors('descripcion')} ? ' is-invalid'"></textarea>
+                    <p class="panel-error" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}">Error</p>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-6 col-md-3">
+                        <label class="form-label" for="capacidad">Capacidad *</label>
+                        <input class="form-control" type="number" min="1" th:field="*{capacidad}" th:classappend="${#fields.hasErrors('capacidad')} ? ' is-invalid'">
+                        <p class="panel-error" th:if="${#fields.hasErrors('capacidad')}" th:errors="*{capacidad}">Error</p>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label" for="precioHora">Precio por hora (USD) *</label>
+                        <input class="form-control" type="number" min="0" step="0.01" th:field="*{precioHora}" th:classappend="${#fields.hasErrors('precioHora')} ? ' is-invalid'">
+                        <p class="panel-error" th:if="${#fields.hasErrors('precioHora')}" th:errors="*{precioHora}">Error</p>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label" for="horaApertura">Apertura *</label>
+                        <input class="form-control" type="time" step="3600" th:field="*{horaApertura}" th:classappend="${#fields.hasErrors('horaApertura')} ? ' is-invalid'">
+                        <p class="panel-error" th:if="${#fields.hasErrors('horaApertura')}" th:errors="*{horaApertura}">Error</p>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label" for="horaCierre">Cierre *</label>
+                        <input class="form-control" type="time" step="3600" th:field="*{horaCierre}" th:classappend="${#fields.hasErrors('horaCierre')} ? ' is-invalid'">
+                        <p class="panel-error" th:if="${#fields.hasErrors('horaCierre')}" th:errors="*{horaCierre}">Error</p>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="equipamiento">Equipamiento</label>
+                    <input class="form-control" th:field="*{equipamiento}" maxlength="500">
+                </div>
+                <div th:replace="~{fragments/empleado :: selectorImagen('rutaImagen', 'Imagen', false)}"></div>
+                <div class="mb-3">
+                    <label class="form-label" for="textoAlternativo">Texto alternativo (obligatorio si eliges imagen)</label>
+                    <input class="form-control" th:field="*{textoAlternativo}" maxlength="255">
+                </div>
+                <div th:replace="~{fragments/empleado :: botonesFormulario('/empleado/salas')}"></div>
+            </form>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/empleado.js}"></script>
+</body>
+</html>

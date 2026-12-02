@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titulo, cssPagina)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="contexto" th:content="@{/}">
+    <meta name="description" content="Proyecto académico del Gran Museo Egipcio: exposiciones, colecciones y servicios para visitantes.">
+    <script>document.documentElement.classList.remove("no-js");</script>
+    <title th:text="${titulo} + ' | Gran Museo Egipcio'">Gran Museo Egipcio</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" th:if="${cssPagina != null}" th:href="@{${cssPagina}}">
+</head>
+</html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Inicio', '/css/home.css')}"></head>
+<body>
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/navbar :: navbar(${paginaActiva})}"></header>
+
+<main id="contenido-principal">
+    <section class="hero-section" aria-labelledby="titulo-principal">
+        <div class="hero-pattern" aria-hidden="true"></div>
+        <div class="container position-relative">
+            <div class="row align-items-center g-5">
+                <div class="col-12 col-lg-6">
+                    <p class="eyebrow hero-eyebrow">Un viaje a través del tiempo</p>
+                    <h1 id="titulo-principal">Descubre la civilización más fascinante del mundo</h1>
+                    <p class="hero-lead">Explora una propuesta digital inspirada en el Gran Museo Egipcio y descubre relatos, objetos y símbolos que conectan miles de años de historia.</p>
+                    <div class="hero-actions d-flex flex-column flex-sm-row gap-3">
+                        <a class="btn btn-gold btn-lg" th:href="@{/tickets}">Comprar tickets</a>
+                        <a class="btn btn-outline-ivory btn-lg js-scroll-exposiciones"
+                           href="#exposiciones-temporales">Explorar exposiciones</a>
+                    </div>
+                    <p class="hero-note"><span aria-hidden="true">◇</span> Contenido demostrativo para un proyecto académico.</p>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <div class="hero-visual">
+                        <span class="hero-frame" aria-hidden="true"></span>
+                        <img class="hero-image" th:src="@{/img/home/hero-museo.jpg}"
+                             src="/img/home/hero-museo.jpg"
+                             alt="Fachada del Gran Museo Egipcio con triángulos de piedra y un muro de jeroglíficos"
+                             width="900" height="1200" fetchpriority="high">
+                        <div class="hero-caption">
+                            <span>01</span>
+                            <p>Historia antigua<br>mirada contemporánea</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="visitor-section" aria-labelledby="titulo-visita">
+        <div class="container">
+            <div class="section-heading section-heading--compact">
+                <p class="eyebrow">Antes de tu visita</p>
+                <h2 id="titulo-visita">Información para visitantes</h2>
+                <p>Los siguientes datos son demostrativos y deben verificarse en los canales oficiales del museo.</p>
+            </div>
+            <!-- Tarjetas administradas por el empleado (tabla informacion_museo). -->
+            <div class="row g-3 g-xl-4">
+                <div class="col-12 col-sm-6 col-xl-3" th:each="info : ${informacion}">
+                    <article class="info-card h-100">
+                        <span class="info-icon" aria-hidden="true" th:text="${info.icono}">◷</span>
+                        <p class="info-label" th:text="${info.etiqueta}">Horario demostrativo</p>
+                        <h3 th:text="${info.titulo}">Todos los días</h3>
+                        <p><span th:text="${info.descripcion}">9:00 a 18:00</span><th:block th:if="${info.nota != null}"><br><small th:text="${info.nota}">Nota</small></th:block></p>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="exposiciones-temporales" class="section-space temporary-section"
+             aria-labelledby="titulo-temporales">
+        <div class="container">
+            <div class="section-heading section-heading--split">
+                <div>
+                    <p class="eyebrow">Historias por descubrir</p>
+                    <h2 id="titulo-temporales">Exposiciones temporales</h2>
+                </div>
+                <p>Encuentros temáticos de ejemplo que conectan el arte, la escritura y los rituales del antiguo Egipto.</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-12 col-md-6 col-xl-4"
+                     th:each="exposicion : ${exposicionesTemporales}">
+                    <article class="exhibition-card exhibition-card--featured h-100">
+                        <div class="exhibition-image-wrap">
+                            <img th:src="@{${exposicion.rutaImagen}}"
+                                 th:alt="${exposicion.textoAlternativo}"
+                                 width="800" height="560" loading="lazy">
+                            <span class="exhibition-type" th:text="${exposicion.tipo.etiqueta}">Temporal</span>
+                        </div>
+                        <div class="exhibition-body">
+                            <p class="exhibition-availability" th:text="${exposicion.disponibilidad}">Fechas demostrativas</p>
+                            <h3 th:text="${exposicion.nombre}">Nombre de exposición</h3>
+                            <p th:text="${exposicion.descripcion}">Descripción de exposición</p>
+                            <p class="model-status-inline" th:if="${exposicion.clave == 'faraones'}">
+                                <strong>Recurso 3D pendiente.</strong>
+                                El modelo GLB local se incorporará en una fase posterior.
+                            </p>
+                            <button class="card-link-button" type="button" data-bs-toggle="modal"
+                                    th:attr="data-bs-target=${'#modal-' + exposicion.id},aria-label=${'Ver detalles de ' + exposicion.nombre}">
+                                Ver detalles <span aria-hidden="true">↗</span>
+                            </button>
+                        </div>
+                    </article>
+
+                    <div class="modal fade" th:id="${'modal-' + exposicion.id}" tabindex="-1"
+                         th:attr="aria-labelledby=${'titulo-modal-' + exposicion.id}" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered modal-lg">
+                            <div class="modal-content museum-modal">
+                                <div class="modal-header">
+                                    <div>
+                                        <p class="modal-kicker" th:text="${exposicion.tipo.etiqueta}">Temporal</p>
+                                        <h2 class="modal-title fs-3" th:id="${'titulo-modal-' + exposicion.id}"
+                                            th:text="${exposicion.nombre}">Exposición</h2>
+                                    </div>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="row g-4 align-items-center">
+                                        <div class="col-12 col-md-5">
+                                            <img class="modal-art" th:src="@{${exposicion.rutaImagen}}"
+                                                 th:alt="${exposicion.textoAlternativo}"
+                                                 width="800" height="560" loading="lazy">
+                                        </div>
+                                        <div class="col-12 col-md-7">
+                                            <p th:text="${exposicion.descripcion}">Descripción</p>
+                                            <p class="availability-note" th:text="${exposicion.disponibilidad}">Disponibilidad</p>
+                                            <div class="model-placeholder" th:if="${exposicion.clave == 'faraones'}"
+                                                 role="status" aria-live="polite">
+                                                <span aria-hidden="true">3D</span>
+                                                <div>
+                                                    <strong>Recurso 3D pendiente</strong>
+                                                    <p>Se incorporará un archivo GLB local válido en una fase posterior.</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-space permanent-section" aria-labelledby="titulo-permanentes">
+        <div class="container">
+            <div class="section-heading text-center mx-auto">
+                <p class="eyebrow">Memoria que permanece</p>
+                <h2 id="titulo-permanentes">Colecciones permanentes</h2>
+                <p>Cuatro colecciones propuestas para presentar algunos de los relatos más emblemáticos del patrimonio egipcio.</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-12 col-md-6 col-xl-3"
+                     th:each="exposicion : ${exposicionesPermanentes}">
+                    <article class="collection-card h-100">
+                        <img th:src="@{${exposicion.rutaImagen}}"
+                             th:alt="${exposicion.textoAlternativo}"
+                             width="800" height="560" loading="lazy">
+                        <div class="collection-body">
+                            <span class="collection-number" aria-hidden="true"
+                                  th:text="${#numbers.formatInteger(exposicionStat.index + 1, 2)}">01</span>
+                            <h3 th:text="${exposicion.nombre}">Colección</h3>
+                            <p th:text="${exposicion.descripcion}">Descripción</p>
+                            <button class="card-link-button" type="button" data-bs-toggle="modal"
+                                    th:attr="data-bs-target=${'#modal-' + exposicion.id},aria-label=${'Consultar detalles de ' + exposicion.nombre}">
+                                Consultar detalles <span aria-hidden="true">→</span>
+                            </button>
+                        </div>
+                    </article>
+
+                    <div class="modal fade" th:id="${'modal-' + exposicion.id}" tabindex="-1"
+                         th:attr="aria-labelledby=${'titulo-modal-' + exposicion.id}" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content museum-modal">
+                                <div class="modal-header">
+                                    <div>
+                                        <p class="modal-kicker" th:text="${exposicion.tipo.etiqueta}">Permanente</p>
+                                        <h2 class="modal-title fs-4" th:id="${'titulo-modal-' + exposicion.id}"
+                                            th:text="${exposicion.nombre}">Colección</h2>
+                                    </div>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p th:text="${exposicion.descripcion}">Descripción</p>
+                                    <p class="availability-note mb-0" th:text="${exposicion.disponibilidad}">Disponibilidad</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="servicios" class="section-space services-section" aria-labelledby="titulo-servicios">
+        <div class="container">
+            <div class="row align-items-end mb-5 g-4">
+                <div class="col-12 col-lg-7">
+                    <div class="section-heading mb-0">
+                        <p class="eyebrow">Una visita para todos</p>
+                        <h2 id="titulo-servicios">Servicios del museo</h2>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-5">
+                    <p class="services-intro">Servicios propuestos para crear una experiencia cómoda, inclusiva y memorable. Su disponibilidad no representa información oficial.</p>
+                </div>
+            </div>
+
+            <div class="row g-3 g-lg-4">
+                <div class="col-12 col-sm-6 col-xl-3" th:each="servicio : ${servicios}">
+                    <article class="service-card h-100">
+                        <span class="service-icon" th:classappend="${'service-icon--' + servicio.icono}"
+                              aria-hidden="true"></span>
+                        <h3 th:text="${servicio.nombre}">Servicio</h3>
+                        <p th:text="${servicio.descripcion}">Descripción del servicio</p>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="visit-cta" aria-labelledby="titulo-cta">
+        <div class="cta-pattern" aria-hidden="true"></div>
+        <div class="container position-relative">
+            <div class="row align-items-center g-4">
+                <div class="col-12 col-lg-7">
+                    <p class="eyebrow">Planifica tu visita</p>
+                    <h2 id="titulo-cta">Tu próximo viaje comienza en el antiguo Egipto</h2>
+                    <p>Prepara una experiencia académica que conecta patrimonio, curiosidad y descubrimiento.</p>
+                </div>
+                <div class="col-12 col-lg-5">
+                    <div class="d-flex flex-column flex-sm-row justify-content-lg-end gap-3">
+                        <a class="btn btn-gold btn-lg" th:href="@{/tickets}">Comprar tickets</a>
+                        <a class="btn btn-outline-ivory btn-lg" th:href="@{/reservas}">Reservar una sala</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<script th:src="@{/js/home.js}"></script>
+</body>
+</html>

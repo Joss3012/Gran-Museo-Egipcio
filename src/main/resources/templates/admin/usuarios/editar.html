@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Editar usuario', '/css/empleado.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Administración del sistema')}"></header>
+<div class="panel-layout">
+    <aside th:replace="~{fragments/admin-sidebar :: menu(${seccion})}"></aside>
+    <main id="contenido-principal" class="panel-main">
+        <h1>Editar usuario <span th:text="'ID ' + ${usuario.id}">ID 1</span></h1>
+        <p class="panel-lead">Si cambias el correo o el rol, se cerrarán las sesiones abiertas de este usuario. La contraseña
+            y el estado de bloqueo no se cambian aquí.</p>
+
+        <section class="panel-card panel-form-ancho">
+            <form method="post" th:action="@{/admin/usuarios/{id}/actualizar(id=${usuario.id})}" th:object="${edicion}" novalidate data-formulario>
+                <div th:replace="~{fragments/empleado :: erroresGlobales}"></div>
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="nombres">Nombres *</label>
+                        <input class="form-control" th:field="*{nombres}" maxlength="100" th:classappend="${#fields.hasErrors('nombres')} ? ' is-invalid'">
+                        <p class="panel-error" th:if="${#fields.hasErrors('nombres')}" th:errors="*{nombres}">Error</p>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="apellidos">Apellidos *</label>
+                        <input class="form-control" th:field="*{apellidos}" maxlength="100" th:classappend="${#fields.hasErrors('apellidos')} ? ' is-invalid'">
+                        <p class="panel-error" th:if="${#fields.hasErrors('apellidos')}" th:errors="*{apellidos}">Error</p>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="correo">Correo electrónico *</label>
+                        <input class="form-control" type="email" th:field="*{correo}" maxlength="254" th:classappend="${#fields.hasErrors('correo')} ? ' is-invalid'">
+                        <p class="panel-error" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}">Error</p>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="rolId">Rol *</label>
+                        <select class="form-select" th:field="*{rolId}">
+                            <option th:each="r : ${roles}" th:value="${r.id}" th:text="${r.nombre}">CLIENTE</option>
+                        </select>
+                        <p class="panel-hint">No puedes cambiar tu propio rol ni quitar el rol al último administrador activo.</p>
+                    </div>
+                </div>
+                <div class="panel-confirmacion mt-3">
+                    <label class="form-label" for="passwordAdmin">Confirma TU contraseña de administrador (obligatorio solo si el cambio da o quita el rol ADMINISTRADOR)</label>
+                    <input class="form-control" type="password" id="passwordAdmin" name="passwordAdmin" value="" autocomplete="current-password">
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <button class="btn btn-gold" type="submit">Guardar</button>
+                    <a class="btn btn-outline-navy" th:href="@{/admin/usuarios/{id}(id=${usuario.id})}">Cancelar</a>
+                </div>
+            </form>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/empleado.js}"></script>
+</body>
+</html>

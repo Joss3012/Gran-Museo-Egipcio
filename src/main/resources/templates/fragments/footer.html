@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="footer">
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row g-4 g-lg-5">
+                <div class="col-12 col-md-6 col-lg-3">
+                    <p class="footer-kicker">Patrimonio y memoria</p>
+                    <h2 class="footer-title">Gran Museo Egipcio</h2>
+                    <p class="footer-text">Una experiencia web académica para acercarse al arte, la historia y el legado del antiguo Egipto.</p>
+                </div>
+                <div class="col-12 col-md-6 col-lg-3">
+                    <h2 class="footer-heading">Visita</h2>
+                    <ul class="footer-list">
+                        <li>Horarios demostrativos</li>
+                        <li>Guiza, Egipto</li>
+                        <li>Información sujeta a verificación oficial</li>
+                    </ul>
+                </div>
+                <div class="col-12 col-md-6 col-lg-3">
+                    <h2 class="footer-heading">Explora</h2>
+                    <ul class="footer-links">
+                        <li><a th:href="@{/#servicios}">Accesibilidad y servicios</a></li>
+                        <li><a th:href="@{/#exposiciones-temporales}">Exposiciones</a></li>
+                        <li><a th:href="@{/historia}">Historia</a></li>
+                        <li><a th:href="@{/galeria}">Galería</a></li>
+                        <li><a th:href="@{/creditos}">Créditos de imágenes</a></li>
+                    </ul>
+                </div>
+                <div class="col-12 col-md-6 col-lg-3">
+                    <h2 class="footer-heading">Proyecto</h2>
+                    <p class="footer-text">Desarrollado por un equipo académico universitario.</p>
+                    <button class="btn btn-outline-light btn-sm" type="button" data-bs-toggle="modal"
+                            data-bs-target="#modalDesarrolladores">Conoce a los desarrolladores</button>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p><strong>Proyecto académico no oficial.</strong> No representa al museo ni procesa transacciones monetarias reales.</p>
+                <p>&copy; <span th:text="${#dates.year(#dates.createNow())}">2026</span> Gran Museo Egipcio</p>
+            </div>
+        </div>
+    </footer>
+
+    <div class="modal fade" id="modalDesarrolladores" tabindex="-1"
+         aria-labelledby="tituloModalDesarrolladores" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content museum-modal">
+                <div class="modal-header">
+                    <div>
+                        <p class="modal-kicker">Proyecto universitario</p>
+                        <h2 class="modal-title fs-4" id="tituloModalDesarrolladores">Conoce al equipo</h2>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Este Home fue creado como parte de un proyecto académico de Programación y Plataformas Web.</p>
+                    <p class="mb-0 text-secondary">Los nombres, perfiles profesionales y el repositorio público podrán agregarse cuando se proporcionen datos válidos.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+</th:block>
+</body>
+</html>

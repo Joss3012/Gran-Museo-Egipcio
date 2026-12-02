@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Panel del empleado', '/css/empleado.css')}"></head>
+<body class="panel-body">
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+<header th:replace="~{fragments/panel-header :: encabezado('Gestión del museo')}"></header>
+<div class="panel-layout">
+    <aside th:replace="~{fragments/empleado-sidebar :: menu(${seccion})}"></aside>
+    <main id="contenido-principal" class="panel-main">
+        <h1>Bienvenido, <span th:text="${nombrePanel}">Empleado</span></h1>
+        <p class="panel-lead">Gestiona los contenidos públicos del museo (exposiciones, galería, historia y servicios),
+            las salas, los tipos de entrada y los horarios, y consulta los históricos de compras y reservas.</p>
+
+        <!-- Indicadores: consultas COUNT en PostgreSQL. -->
+        <section class="panel-stats" aria-label="Indicadores generales">
+            <div class="panel-stat" th:each="dato : ${estadisticas}">
+                <p class="panel-stat-num" th:text="${dato.value}">0</p>
+                <p th:text="${dato.key}">Indicador</p>
+            </div>
+        </section>
+
+        <div class="panel-dos-columnas">
+            <section class="panel-card" aria-labelledby="titulo-semana">
+                <h2 id="titulo-semana">Compras de los últimos 7 días</h2>
+                <!-- Gráfico de barras sencillo con CSS; la lista es también la alternativa textual. -->
+                <ul class="panel-barras">
+                    <li th:each="d : ${ultimosDias}">
+                        <span class="panel-barras-dia" th:text="${d.dia}">lun 01/12</span>
+                        <span class="panel-barras-pista" aria-hidden="true">
+                            <span class="panel-barras-barra" th:style="'width:' + ${d.porcentaje} + '%'"></span>
+                        </span>
+                        <span class="panel-barras-valor" th:text="${d.cantidad} + (${d.cantidad} == 1 ? ' compra' : ' compras')">0 compras</span>
+                    </li>
+                </ul>
+            </section>
+
+            <section class="panel-card" aria-labelledby="titulo-recientes">
+                <h2 id="titulo-recientes">Compras recientes</h2>
+                <ul class="panel-lista" th:unless="${comprasRecientes.isEmpty()}">
+                    <li th:each="c : ${comprasRecientes}">
+                        <div>
+                            <p class="panel-lista-titulo" th:text="${c.codigo}">GME</p>
+                            <p class="panel-lista-detalle"><span th:text="${c.cliente}">Cliente</span> · <span th:text="${c.fecha}">01/12/2026</span></p>
+                        </div>
+                        <span th:replace="~{fragments/panel :: estado(${c.estado})}"></span>
+                        <a class="btn btn-outline-navy btn-sm" th:href="@{/empleado/historial/compras/{c}(c=${c.codigo})}">Ver detalle<span class="visually-hidden" th:text="' ' + ${c.codigo}"></span></a>
+                    </li>
+                </ul>
+                <p class="panel-vacio" th:if="${comprasRecientes.isEmpty()}">Todavía no hay compras registradas.</p>
+            </section>
+        </div>
+
+        <section class="panel-card" aria-labelledby="titulo-accesos">
+            <h2 id="titulo-accesos">Accesos rápidos</h2>
+            <div class="panel-accesos">
+                <a class="btn btn-gold" th:href="@{/empleado/exposiciones/nueva}">Nueva exposición</a>
+                <a class="btn btn-gold" th:href="@{/empleado/galeria/nueva}">Agregar imagen</a>
+                <a class="btn btn-outline-navy" th:href="@{/empleado/horarios}">Gestionar horarios</a>
+                <a class="btn btn-outline-navy" th:href="@{/empleado/historial/compras}">Consultar compras</a>
+            </div>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/empleado.js}"></script>
+</body>
+</html>
